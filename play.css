@@ -1,0 +1,562 @@
+
+
+#role_Axis_Powers { background-color: lightsteelblue; }
+#role_Soviet_Union { background-color: lightcoral; }
+body.Axis_Powers header.your_turn { background-color: lightsteelblue; }
+body.Soviet_Union header.your_turn { background-color: lightcoral; }
+
+#turn_info {
+	background-color: thistle;
+}
+
+main {
+
+	background-color: dimgray;
+
+	scrollbar-gutter: stable both-edges;
+}
+
+#mapwrap {
+	position: relative;
+	box-shadow: 0px 1px 10px rgba(0, 0, 0, 0.5);
+	width: 7826px;
+	height: 5226px;
+}
+
+#map {
+	position: absolute;
+	width: 7826px;
+	height: 5226px;
+
+	background-color: #3a3a3a;
+	background-repeat: no-repeat;
+	background-size: 100% 100%;
+}
+
+#turn_panel {
+	display: block;
+	clear: both;
+	position: sticky;
+	left: 0;
+	top: auto;
+	/* 使用父容器宽度而不是视口宽度：主区域会被平移/缩放时的
+	 * #pan_zoom_main 包裹层整体 transform，100vw 会随缩放一起改变。
+	 * 100% 跟随包裹层的布局宽度，配合 fit_turn_panel 的缩放，
+	 * 面板在屏幕上始终保持初始大小。 */
+	width: 100%;
+	height: auto;
+	aspect-ratio: 7826 / 1520;
+	margin: 0;
+	overflow: hidden;
+	background-color: #cbbfa4;
+	box-shadow: 0px 1px 10px rgba(0, 0, 0, 0.5);
+	z-index: 5;
+}
+
+#turn_panel_inner {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 7826px;
+	height: 1520px;
+	transform-origin: 0 0;
+	background-image: url("charts/回合与生产.png");
+	background-repeat: no-repeat;
+	background-size: 100% 100%;
+}
+
+#dead_pieces {
+	position: absolute;
+	inset: 0;
+}
+
+#dead_pieces .piece {
+	position: absolute;
+}
+
+#turn_marker {
+	position: absolute;
+	z-index: 60;
+	pointer-events: none;
+}
+
+#turn_marker img {
+	position: absolute;
+	width: 135px;
+	height: 135px;
+	display: block;
+}
+
+.hide_pieces #turn_panel .piece {
+	visibility: hidden;
+}
+
+.hide_pieces #map .piece {
+	visibility: hidden;
+}
+
+.secondary-panels {
+	display: block;
+}
+
+.secondary-panel[hidden] {
+	display: none;
+}
+
+.secondary-panel.placeholder {
+	margin: 12px auto 24px;
+	padding: 48px;
+	background-color: #d9ccb5;
+	border: 8px solid #123b4f;
+	color: #333;
+	font-weight: bold;
+	text-align: center;
+}
+
+#pieces, #pieces .piece {
+	position: absolute;
+}
+
+.piece.selectable {
+	box-shadow: 0 0 0 1px #000, 0 0 0 6px lime !important;
+}
+.piece.selected {
+	box-shadow: 0 0 0 1px #000, 0 0 0 6px cyan !important;
+}
+/* 16.52：新参战国平时生产候选单位（选中时由 .selected 覆盖） */
+.piece.alliance_candidate:not(.selected) {
+	box-shadow: 0 0 0 1px #000, 0 0 0 6px gold !important;
+}
+
+.piece.moving {
+	transform: rotate(22.5deg);
+}
+
+#movetargets {
+	position: absolute;
+	z-index: 0;
+}
+
+#movetargets .targetlines {
+	position: absolute;
+	left: 0;
+	top: 0;
+	pointer-events: none;
+}
+
+#movetargets_click {
+	position: absolute;
+	z-index: 60;
+}
+
+#movetargets_click .target {
+	position: absolute;
+	cursor: pointer;
+}
+
+/* 地图外 Area 的可放置目标（初设/Area 移动/铁路）
+ * 与地图内目标保持同一套视觉：实线加粗 + 外发光 */
+#movetargets_click .area_target {
+	border: 3px solid rgba(0, 255, 255, .95);
+	background: rgba(0, 255, 255, .20);
+	box-sizing: border-box;
+	box-shadow: 0 0 16px rgba(0, 255, 255, .85),
+		inset 0 0 14px rgba(0, 255, 255, .35);
+}
+
+/* 15.55：海上撤离目标（点选单位后出现） */
+#movetargets_click .evac_target {
+	border: 3px dashed #ffb020;
+	background: rgba(255, 176, 32, .16);
+	box-sizing: border-box;
+	box-shadow: 0 0 12px rgba(255, 176, 32, .55);
+}
+
+#command_range {
+	position: absolute;
+	z-index: 0;
+}
+
+#command_range .targetlines {
+	position: absolute;
+	left: 0;
+	top: 0;
+	pointer-events: none;
+}
+
+#overflow {
+	position: absolute;
+	z-index: 0;
+}
+
+#overflow .targetlines {
+	position: absolute;
+	left: 0;
+	top: 0;
+	pointer-events: none;
+}
+
+#combathexes {
+	position: absolute;
+	z-index: 0;
+}
+
+#combathexes .targetlines {
+	position: absolute;
+	left: 0;
+	top: 0;
+	pointer-events: none;
+}
+
+#combathexes_click {
+	position: absolute;
+	z-index: 60;
+}
+
+#combathexes_click .target {
+	position: absolute;
+	cursor: pointer;
+}
+
+#loghex {
+	position: absolute;
+	z-index: 0;
+}
+
+#loghex .targetlines {
+	position: absolute;
+	left: 0;
+	top: 0;
+	pointer-events: none;
+}
+
+#pieces .piece.battle_marker {
+	background-color: #ed1c23;
+}
+
+#focus {
+	position: absolute;
+	background-color: black;
+	opacity: 50%;
+	z-index: 100;
+	border-radius: 5px;
+	pointer-events: none;
+}
+
+.piece {
+	width: 101px;
+	height: 101px;
+	box-sizing: border-box;
+	border-style: solid;
+	border-width: 6px 5px 5px 6px;
+
+	border-color: #feffff #abacac #abacac #feffff;
+	border-radius: 11px;
+
+	background-clip: padding-box;
+	user-select: none;
+
+	transition: left 200ms, top 200ms;
+
+	box-shadow: 0 0 0 1px #121313;
+}
+
+.piece.bevel_ah {
+	border-color: #feffff #abacac #abacac #feffff;
+	box-shadow: 0 0 0 1px #121313;
+}
+.piece.bevel_be {
+	border-color: #daffff #82acc0 #82acc0 #daffff;
+	box-shadow: 0 0 0 1px #001524;
+}
+.piece.bevel_it {
+	border-color: #ffffc1 #bfb97b #bfb97b #ffffc1;
+	box-shadow: 0 0 0 1px #1c1400;
+}
+.piece.bevel_ge {
+	border-color: #d9eaf1 #79888f #79888f #d9eaf1;
+	box-shadow: 0 0 0 1px #030e13;
+}
+.piece.bevel_br {
+	border-color: #ffffdd #a49b7c #a49b7c #ffffdd;
+	box-shadow: 0 0 0 1px #160f00;
+}
+.piece.bevel_fr {
+	border-color: #95f0ff #2e8eb9 #2e8eb9 #95f0ff;
+	box-shadow: 0 0 0 1px #000c30;
+}
+.piece.bevel_us {
+	border-color: #bee393 #66873a #66873a #bee393;
+	box-shadow: 0 0 0 1px #001000;
+}
+.piece.bevel_ru {
+	border-color: #ffe9b3 #9f8553 #9f8553 #ffe9b3;
+	box-shadow: 0 0 0 1px #1b0700;
+}
+.piece.bevel_tu {
+	border-color: #fff7a7 #bb8f3f #bb8f3f #fff7a7;
+	box-shadow: 0 0 0 1px #260200;
+}
+
+#log .h1 {
+	background-color: thistle;
+	border-top: 1px solid black;
+	border-bottom: 1px solid black;
+	font-weight: bold;
+	padding: 2px 0;
+	text-align: center;
+}
+
+body.pieces_hidden .piece {
+	display: none;
+}
+
+#log .h3 {
+	background-color: lightblue;
+	border-top: 1px solid black;
+	border-bottom: 1px solid black;
+	font-weight: bold;
+	padding: 2px 0;
+	text-align: center;
+}
+
+#log .h3.su {
+	background-color: lightpink;
+}
+
+#log .h3.ap {
+	background-color: #b8d8b8;
+}
+
+#log .i {
+	padding-left: 2em;
+}
+
+#log .hextip {
+	cursor: pointer;
+}
+
+#log .hextip:hover {
+	text-decoration: underline;
+}
+
+#log .group {
+	margin: 0 8px;
+}
+
+#log .group.h4 {
+	text-align: center;
+	padding: 0px;
+}
+
+#log .group.h4.su {
+	background-color: hsl(0, 20%, 80%);
+}
+
+#log .group.h4.ax {
+	background-color: hsl(214, 30%, 80%);
+}
+
+#log .group.su {
+	background-color: hsl(0, 20%, 90%);
+}
+
+#log .group.ax {
+	background-color: hsl(214, 30%, 90%);
+}
+
+#log .die.die-ax {
+	color: blue;
+}
+
+#log .die.die-su {
+	color: brown;
+}
+
+#hq_menu, #shq_menu, #airdrop_menu {
+	position: fixed;
+	box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.4);
+	min-width: 140px;
+}
+
+.piece .hq_order {
+	position: absolute;
+	left: 6px;
+	top: 6px;
+	width: 90px;
+	height: 90px;
+	pointer-events: none;
+}
+
+.piece .airdrop_hq {
+	position: absolute;
+	left: 6px;
+	top: 6px;
+	width: 90px;
+	height: 90px;
+	pointer-events: none;
+}
+
+.piece .airdrop_unit {
+	position: absolute;
+	left: 6px;
+	top: 6px;
+	width: 90px;
+	height: 90px;
+	pointer-events: none;
+}
+
+.piece .rail_loaded {
+	position: absolute;
+	left: 6px;
+	top: 6px;
+	width: 90px;
+	height: 90px;
+	pointer-events: none;
+}
+
+.piece .retreat {
+	position: absolute;
+	left: 6px;
+	top: 6px;
+	width: 90px;
+	height: 90px;
+	pointer-events: none;
+}
+
+/* 20.921：委任地驻留对话框（撤回 / 宣战并背叛） */
+#mandate_dialog {
+	position: fixed;
+	left: 50%;
+	top: 40%;
+	transform: translate(-50%, -50%);
+	z-index: 1000;
+	min-width: 320px;
+	max-width: 460px;
+	padding: 18px 20px 16px;
+	background: #f7f3e8;
+	border: 3px solid #2d2d2d;
+	border-radius: 10px;
+	box-shadow: 0 8px 28px rgba(0, 0, 0, .55);
+	text-align: center;
+}
+
+#mandate_dialog .md_title {
+	font-weight: 700;
+	font-size: 15px;
+	margin-bottom: 8px;
+	color: #7a1f1f;
+}
+
+#mandate_dialog .md_body {
+	font-size: 13px;
+	line-height: 1.5;
+	margin-bottom: 6px;
+}
+
+#mandate_dialog .md_mandate {
+	font-size: 13px;
+	font-weight: 700;
+	margin-bottom: 12px;
+}
+
+#mandate_dialog button {
+	margin: 4px 6px 0;
+	padding: 6px 14px;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.piece .out_of_supply {
+	position: absolute;
+	left: 6px;
+	top: 6px;
+	width: 90px;
+	height: 90px;
+	pointer-events: none;
+}
+
+/* 20.492：自由法国（转化）单位角标——左侧中央，避开算子类型标识 */
+.piece .ff_badge {
+	position: absolute;
+	left: 1px;
+	top: 50%;
+	transform: translateY(-50%);
+	font: 700 12px/1 sans-serif;
+	letter-spacing: 0.5px;
+	color: #eaf6ff;
+	background: rgba(20, 60, 110, 0.85);
+	border: 1px solid rgba(220, 240, 255, 0.75);
+	border-radius: 3px;
+	padding: 1px 2px;
+	pointer-events: none;
+	z-index: 3;
+}
+
+.piece.bevel_ap,
+.piece.bevel_allied_war_status,
+#control_layer .control_marker.bevel_ap {
+	border-color: #ffffed #aba897 #aba897 #ffffed;
+	box-shadow: 0 0 0 1px #151206;
+}
+.piece.bevel_cp_control,
+#control_layer .control_marker.bevel_cp_control {
+	border-color: #c4e0ee #698390 #698390 #c4e0ee;
+	box-shadow: 0 0 0 1px #000d17;
+}
+.piece.bevel_missed_mo,
+#control_layer .control_marker.bevel_missed_mo {
+	border-color: #ffffff #b2b2b2 #b2b2b2 #ffffff;
+	box-shadow: 0 0 0 1px #141414;
+}
+.piece.bevel_attack,
+#control_layer .control_marker.bevel_attack {
+	border-color: #ff544c #c00000 #c00000 #ff544c;
+	box-shadow: 0 0 0 1px #3c0000;
+}
+.piece.bevel_move,
+#control_layer .control_marker.bevel_move {
+	border-color: #ffff3a #c2b400 #c2b400 #ffff3a;
+	box-shadow: 0 0 0 1px #230e00;
+}
+
+#control_layer .control_marker.bevel_ap { background-color: #e6e2d0; }
+#control_layer .control_marker.bevel_cp_control { background-color: #95b0be; }
+#control_layer .control_marker.bevel_missed_mo { background-color: #f0f0f0; }
+#control_layer .control_marker.bevel_attack { background-color: #ed1c23; }
+#control_layer .control_marker.bevel_move { background-color: #fff200; }
+
+#control_layer {
+	position: absolute;
+	z-index: 0;
+	pointer-events: none;
+}
+#control_layer .control_marker {
+	position: absolute;
+	width: 101px;
+	height: 101px;
+	box-sizing: border-box;
+	border-style: solid;
+	border-width: 6px 5px 5px 6px;
+	border-radius: 11px;
+
+	transform: scale(0.5);
+	transform-origin: 50% 50%;
+
+	border-color: #c4e0ee #698390 #698390 #c4e0ee;
+}
+
+/* 18.0 地图外 Area 框：矩形边框（与六角格区分），不拦截点击 */
+#map .area_box {
+	position: absolute;
+	z-index: 3;
+	border: 1px solid rgba(255, 215, 0, .65);
+	background: transparent;
+	color: rgba(255, 255, 255, .8);
+	font: 600 13px/1 "Noto Sans SC", sans-serif;
+	padding: 1px 3px;
+	box-sizing: border-box;
+	pointer-events: none;
+	text-shadow: 0 1px 2px #000;
+}
+#map .area_box.engaged { border-color: #ff5555; background: transparent; }

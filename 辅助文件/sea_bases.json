@@ -1,0 +1,187 @@
+{
+ "大西洋": {
+  "en": "Atlantic Ocean",
+  "value": 3,
+  "side": "AP"
+ },
+ "北大西洋": {
+  "en": "North Atlantic",
+  "value": 3,
+  "base": "0511"
+ },
+ "北海": {
+  "en": "North Sea",
+  "value": 2,
+  "base": "1013"
+ },
+ "英吉利海峡": {
+  "en": "English Channel",
+  "value": 2,
+  "base": "1111"
+ },
+ "爱尔兰海": {
+  "en": "Irish Sea",
+  "value": 3,
+  "base": "0811"
+ },
+ "比斯开湾": {
+  "en": "Bay of Biscay",
+  "value": 1,
+  "base": "1410"
+ },
+ "挪威沿岸": {
+  "en": "Norwegian Leads",
+  "value": 1,
+  "base": "0317"
+ },
+ "挪威海": {
+  "en": "Norwegian Sea",
+  "value": 1,
+  "area": "特隆赫姆"
+ },
+ "北角海": {
+  "en": "Nordkapp Sea",
+  "value": 1,
+  "area": "纳尔维克"
+ },
+ "巴伦支海": {
+  "en": "Barents Sea",
+  "value": 2,
+  "area": "摩尔曼斯克"
+ },
+ "白海": {
+  "en": "White Sea",
+  "value": 3,
+  "area": "大天使"
+ },
+ "北冰洋": {
+  "en": "Arctic Ocean",
+  "value": 2,
+  "side": "AP"
+ },
+ "斯卡格拉克": {
+  "en": "Skagerrak",
+  "value": 3,
+  "base": "0920"
+ },
+ "西波罗的海": {
+  "en": "Western Baltic Sea",
+  "value": 2,
+  "base": "1121"
+ },
+ "东波罗的海": {
+  "en": "Baltic Sea",
+  "value": 2,
+  "base": "1124"
+ },
+ "里加湾": {
+  "en": "Gulf of Riga",
+  "value": 3,
+  "base": "0829"
+ },
+ "芬兰湾": {
+  "en": "Gulf of Finland",
+  "value": 3,
+  "base": "0529"
+ },
+ "波的尼亚湾": {
+  "en": "Gulf of Bothnia",
+  "value": 2,
+  "base": "0425"
+ },
+ "阿尔沃兰海": {
+  "en": "Alboran Sea",
+  "value": 2,
+  "base": "2804"
+ },
+ "西部地中海": {
+  "en": "Western Med.",
+  "value": 1,
+  "base": "3010"
+ },
+ "里昂湾": {
+  "en": "Gulf of Lyon",
+  "value": 1,
+  "base": "2214"
+ },
+ "利古里亚海": {
+  "en": "Ligurian Sea",
+  "value": 2,
+  "base": "2116"
+ },
+ "第勒尼安海": {
+  "en": "Tyrrhennian Sea",
+  "value": 1,
+  "base": "3017"
+ },
+ "中部地中海": {
+  "en": "Central Med",
+  "value": 1,
+  "base": "3419"
+ },
+ "爱奥尼亚海": {
+  "en": "Ionian Sea",
+  "value": 1,
+  "base": "3524"
+ },
+ "亚得里亚海": {
+  "en": "Adriatic Sea",
+  "value": 2,
+  "base": "2021"
+ },
+ "爱琴海": {
+  "en": "Aegean Sea",
+  "value": 2,
+  "base": "3027"
+ },
+ "东部地中海": {
+  "en": "Eastern Med",
+  "value": 2,
+  "base": "3532"
+ },
+ "红海": {
+  "en": "Red Sea",
+  "value": 3,
+  "area": "亚丁湾"
+ },
+ "波斯湾": {
+  "en": "Persian Gulf",
+  "value": 3,
+  "base": "3744"
+ },
+ "印度洋": {
+  "en": "Indian Ocean",
+  "value": 3,
+  "area": "卡拉奇"
+ },
+ "马尔马拉海": {
+  "en": "Sea of Marmara",
+  "value": 3,
+  "base": "2730"
+ },
+ "黑海西部": {
+  "en": "Western Black Sea",
+  "value": 2,
+  "base": "2435"
+ },
+ "黑海东部": {
+  "en": "Eastern Black Sea",
+  "value": 2,
+  "base": "2641"
+ },
+ "亚速海": {
+  "en": "Sea of Azov",
+  "value": 3,
+  "base": "2039"
+ },
+ "里海北部": {
+  "en": "North Caspian Sea",
+  "value": 2,
+  "base": "2045"
+ },
+ "里海南部": {
+  "en": "South Caspian Sea",
+  "value": 2,
+  "base": "2647"
+ }
+}

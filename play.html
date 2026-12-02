@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta name="viewport" content="width=device-width,
+		height=device-height,
+		user-scalable=no,
+		interactive-widget=resizes-content,
+		viewport-fit=cover">
+	<meta name="theme-color" content="#444">
+	<meta charset="UTF-8">
+	<title>欧洲前线</title>
+	<link rel="icon" href="favicon.png">
+	<link rel="stylesheet" href="/fonts/fonts.css">
+	<link rel="stylesheet" href="/common/client.css">
+	<link rel="stylesheet" href="play.css">
+<script>
+		localStorage.setItem("EuroFront/map-fit", "width")
+
+</script>
+<script defer src="/common/client.js"></script>
+<script defer src="hex.js"></script>
+<script defer src="eliminated.js"></script>
+<script defer src="markers.js"></script>
+<script defer src="units.js"></script>
+<script defer src="panel_cells.js"></script>
+<script defer src="data.js"></script>
+<script defer src="play.js"></script>
+</head>
+<body>
+
+<menu id="hq_menu" hidden>
+	<li class="title">
+	<li class="separator">
+	<li data-action="activate_hq"> 常规激活
+	<li data-action="blitz_hq"> 闪击
+	<li data-action="airdrop_hq"> 空降
+	<li data-action="airdrop_hq_blitz"> 闪击空降（两阶段）
+	<li data-action="invasion_hq"> 登陆指挥
+	<li data-action="invasion_hq_blitz"> 闪击登陆指挥
+</menu>
+
+<menu id="airdrop_menu" hidden>
+	<li class="title">
+	<li class="separator">
+	<li data-action="airdrop"> 空降
+</menu>
+
+<menu id="shq_menu" hidden>
+	<li class="title">
+	<li class="separator">
+	<li data-action="shq_advance"> 高级普通移动
+	<li data-action="rail_transport"> 高级铁路移动
+	<li data-action="sea_hq"> 海上运输
+	<li data-action="mf_road_advance"> 战略道路移动
+	<li data-action="select_unit"> 常规移动
+	<li data-action="hq_rail"> 铁路运输
+	<li data-action="hq_road"> 道路战略移动
+	<li data-action="hq_sea"> HQ 海运
+	<li data-action="sea_transport"> 海上运输
+</menu>
+
+<header>
+	<div id="toolbar">
+		<details>
+			<summary><img src="/images/cog.svg"></summary>
+			<menu>
+				<li><a href="charts.html" target="_blank">辅助表</a>
+				<li><a href="rules/eurofront_rules.pdf" target="_blank">规则书</a>
+			</menu>
+		</details>
+		<details id="info_menu" title="次要面板">
+			<summary><img src="/images/wooden-sign.svg"></summary>
+			<menu>
+					<li class="control_layer_toggle" onclick="toggle_control_layer()"> 显示/隐藏控制状态
+					<li class="command_range_toggle checked" onclick="toggle_command_range()"> 显示/隐藏指挥范围
+					<li class="secondary_panel_item" data-panel="diplomacy" onclick="show_secondary_panel('diplomacy')"> 外交事件
+				<li class="separator">
+				<li class="secondary_panel_item" data-panel="aux1" onclick="show_secondary_panel('aux1')"> 辅助表1
+				<li class="secondary_panel_item" data-panel="aux2" onclick="show_secondary_panel('aux2')"> 辅助表2
+			</menu>
+		</details>
+		<button id="piece_button" title="隐去 / 恢复所有算子">
+			<img src="/images/earth-america.svg">
+		</button>
+	</div>
+</header>
+
+<aside>
+	<div id="roles"></div>
+
+	<div id="turn_info"></div>
+	<div id="log"></div>
+</aside>
+
+<main data-max-zoom="2">
+<div id="mapwrap">
+			<div id="map">
+
+				<div id="command_range"></div>
+				<div id="pieces"></div>
+
+				<div id="movetargets"></div>
+				<div id="movetargets_click"></div>
+
+				<div id="overflow"></div>
+
+				<div id="combathexes"></div>
+				<div id="combathexes_click"></div>
+
+				<div id="loghex"></div>
+			</div>
+		</div>
+
+		<div id="turn_panel">
+			<div id="turn_panel_inner">
+				<div id="turn_marker"></div>
+				<div id="dead_pieces"></div>
+			</div>
+		</div>
+
+	<div class="secondary-panels">
+		<div class="secondary-panel placeholder" data-panel="diplomacy" hidden>外交事件面板（素材待添加）</div>
+		<div class="secondary-panel placeholder" data-panel="aux1" hidden>辅助表1（素材待添加）</div>
+		<div class="secondary-panel placeholder" data-panel="aux2" hidden>辅助表2（素材待添加）</div>
+	</div>
+</main>
+
+<footer id="status"></footer>
+
+</body>
+</html>

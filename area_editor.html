@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EuroFront 地图外区域编辑器</title>
+<style>
+	:root { --map-w: 7826; --map-h: 5226; }
+	* { box-sizing: border-box; }
+	body { margin: 0; font: 14px/1.4 "Noto Sans SC", "Microsoft YaHei", sans-serif; background: #222; color: #eee; }
+	header { position: sticky; top: 0; z-index: 20; display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: #333; border-bottom: 1px solid #555; flex-wrap: wrap; }
+	header h1 { font-size: 16px; margin: 0 12px 0 0; }
+	button, input, select { font: inherit; padding: 4px 8px; background: #444; color: #eee; border: 1px solid #666; border-radius: 3px; }
+	button:hover { background: #555; cursor: pointer; }
+	#stage { position: relative; margin: 12px; overflow: auto; border: 1px solid #555; background: #111; height: calc(100vh - 70px); }
+	#canvas { position: relative; width: 7826px; height: 5226px; transform-origin: 0 0; }
+	#canvas img { position: absolute; left: 0; top: 0; width: 7826px; height: 5226px; user-select: none; pointer-events: none; }
+	.area { position: absolute; border: 3px solid #ffd400; background: rgba(255, 212, 0, .12); cursor: move; overflow: visible; }
+	.area .tag { position: absolute; left: 0; top: -24px; padding: 1px 6px; background: #ffd400; color: #000; font-weight: 700; white-space: nowrap; }
+	.area.sel { border-color: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, .35); }
+	.area.linkfrom { border-color: #60a5fa; }
+	aside { position: fixed; right: 0; top: 0; bottom: 0; width: 360px; background: #2b2b2b; border-left: 1px solid #555; padding: 10px; overflow: auto; z-index: 30; }
+	body { padding-right: 370px; }
+	aside h2 { font-size: 14px; margin: 12px 0 6px; color: #ffd400; }
+	.row { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+	.row label { width: 82px; color: #bbb; flex: none; }
+	.row input, .row select { flex: 1; min-width: 0; }
+	.row input[type=checkbox] { flex: none; width: 18px; height: 18px; }
+	#links { list-style: none; padding: 0; margin: 4px 0; }
+	#links li { padding: 4px 6px; margin: 3px 0; background: #383838; border: 1px solid #555; }
+	#links li button { float: right; padding: 0 5px; }
+	#out { width: 100%; height: 180px; background: #111; color: #9fe; border: 1px solid #555; font: 12px/1.4 Consolas, monospace; }
+	.hint { color: #999; font-size: 12px; }
+	#status { position: fixed; left: 12px; bottom: 12px; background: #000a; padding: 4px 8px; border-radius: 4px; z-index: 50; }
+	#zoom { display: flex; gap: 4px; align-items: center; }
+</style>
+</head>
+<body>
+<header>
+	<h1>地图外区域编辑器</h1>
+	<button id="btnDraw">＋ 点击画格</button>
+	<button id="btnSelect">选择/移动</button>
+	<button id="btnDel">删除选中</button>
+	<button id="btnFit">适配宽度</button>
+	<div id="zoom">
+		<button id="btnZoomOut">−</button>
+		<span id="zoomLabel">100%</span>
+		<button id="btnZoomIn">＋</button>
+	</div>
+	<button id="btnExport">导出 JSON</button>
+	<label style="margin-left:8px">地图 <input id="mapFile" type="file" accept="image/*" style="width:170px"></label>
+	<label style="margin-left:8px">导入 <input id="import" type="file" accept=".json,application/json" style="width:170px"></label>
+	<span class="hint">滚轮缩放；空白拖动平移；District=18.0 小区域；Region=18.0 大区域；画格=点击中心生成 100×100（仅显示框，不限制算子大小）</span>
+</header>
+
+<div id="stage">
+	<div id="canvas">
+		<img id="mapImg" src="Map.webp" alt="map">
+	</div>
+</div>
+
+<aside>
+	<h2>区域属性</h2>
+	<div class="row"><label>名称</label><input id="pName" placeholder="Karachi"></div>
+	<div class="row"><label>国家</label><select id="pNation"></select></div>
+	<div class="row"><label>阵营</label><input id="pSideLabel" readonly></div>
+	<div class="row"><label>面积类型</label><select id="pSize">
+		<option value="small">小区域（District）</option><option value="large">大区域（Region）</option>
+	</select></div>
+	<div class="row"><label>边缘分区</label><select id="pZone">
+		<option value="">（无）</option><option value="Arctic">Arctic 北极区</option>
+		<option value="Eastern">Eastern 东部区</option><option value="Southern">Southern 南部区</option>
+	</select></div>
+	<div class="row"><label>地形</label><select id="pTerrain">
+		<option value="clear">平原（clear）</option>
+		<option value="tundra">冻原（tundra）</option>
+		<option value="mountain">山地（mountain）</option>
+		<option value="marsh">沼泽（marsh）</option>
+		<option value="forest">森林（forest）</option>
+		<option value="desert">沙漠（desert）</option>
+	</select></div>
+	<div class="row"><label>大城市</label><input id="pMajor" type="checkbox"></div>
+	<div class="row"><label>港口</label><input id="pPort" type="checkbox"></div>
+	<div class="row"><label>主要港口</label><input id="pMajorPort" type="checkbox"></div>
+	<div class="row"><label>港口类型</label><select id="pPortType">
+		<option value="normal">普通港口</option><option value="fortress">要塞港口</option>
+	</select></div>
+	<div class="row"><label>相邻海域1</label><select id="pSea1"></select></div>
+	<div class="row"><label>相邻海域2</label><select id="pSea2"></select></div>
+	<div class="row"><label>关键港口</label><select id="pKeySea"></select></div>
+	<div class="row"><label>普通产值</label><input id="pPp" type="number" min="0" value="0"></div>
+	<div class="row"><label>资源产值</label><input id="pRes" type="number" min="0" value="0"></div>
+	<div class="row"><label>X/Y</label><input id="pX" type="number" readonly><input id="pY" type="number" readonly></div>
+	<div class="row"><label>W/H</label><input id="pW" type="number" readonly><input id="pH" type="number" readonly></div>
+
+	<h2>格间连接</h2>
+	<div class="row"><label>起点</label><input id="lFrom" readonly><button id="btnFrom">点选</button></div>
+	<div class="row"><label>终点</label><input id="lTo" readonly><button id="btnTo">点选</button></div>
+	<div class="row"><label>距离</label><select id="lDist"><option value="1">1 格（海峡/全海相邻）</option><option value="2">2 格</option><option value="5">5 格</option><option value="20">20 格</option></select></div>
+	<div class="row"><label>方式</label><select id="lType"><option value="rail">铁路</option><option value="road">道路</option><option value="sea">海路（全海相邻）</option></select></div>
+	<div class="row"><button id="btnLink" style="flex:1">添加连接</button><button id="btnClearLink">清除</button></div>
+	<ul id="links"></ul>
+
+	<h2>导出</h2>
+	<textarea id="out" spellcheck="false"></textarea>
+	<div class="row"><button id="btnCopy" style="flex:1">复制 JSON</button><button id="btnDownload" style="flex:1">下载</button></div>
+	<p class="hint">坐标基于 Map.webp 原始像素（7826 × 5226）。导出 JSON 可直接作为地图外区域布局数据。</p>
+</aside>
+
+<div id="status">就绪：与 Map.webp 放在同一目录即可</div>
+
+<script src="hex.js"></script>
+<script>
+"use strict"
+
+/* 内嵌海域/国家数据：编辑器可独立分发（只需与地图文件同目录）。 */
+const EMBEDDED = {"sea":{"basins":[{"id":"atlantic","name":"大西洋海区","en":"ATLANTIC BASIN","seas":[{"id":"atlantic_ocean","name":"大西洋","en":"Atlantic Ocean"},{"id":"north_atlantic","name":"北大西洋","en":"North Atlantic"},{"id":"north_sea","name":"北海","en":"North Sea"},{"id":"english_channel","name":"英吉利海峡","en":"English Channel"},{"id":"irish_sea","name":"爱尔兰海","en":"Irish Sea"},{"id":"bay_of_biscay","name":"比斯开湾","en":"Bay of Biscay"},{"id":"norwegian_leads","name":"挪威水道","en":"Norwegian Leads"},{"id":"norwegian_sea","name":"挪威海","en":"Norwegian Sea"},{"id":"nordkapp_sea","name":"北角海","en":"Nordkapp Sea"}]},{"id":"arctic","name":"北极海区","en":"ARCTIC BASIN","seas":[{"id":"barents_sea","name":"巴伦支海","en":"Barents Sea"},{"id":"white_sea","name":"白海","en":"White Sea"},{"id":"arctic_ocean","name":"北冰洋","en":"Arctic Ocean"}]},{"id":"west_baltic","name":"西波罗的海海区","en":"W. BALTIC BASIN","seas":[{"id":"skagerrak","name":"斯卡格拉克海峡","en":"Skagerrak"},{"id":"western_baltic","name":"西波罗的海","en":"Western Baltic Sea"}]},{"id":"east_baltic","name":"东波罗的海海区","en":"E. BALTIC BASIN","seas":[{"id":"baltic_sea","name":"波罗的海","en":"Baltic Sea"},{"id":"gulf_of_riga","name":"里加湾","en":"Gulf of Riga"},{"id":"gulf_of_finland","name":"芬兰湾","en":"Gulf of Finland"},{"id":"gulf_of_bothnia","name":"波的尼亚湾","en":"Gulf of Bothnia"}]},{"id":"mediterranean","name":"地中海海区","en":"MEDITERRANEAN BASIN","seas":[{"id":"alboran_sea","name":"阿尔沃兰海","en":"Alboran Sea"},{"id":"western_med","name":"西地中海","en":"Western Med."},{"id":"gulf_of_lyon","name":"利翁湾","en":"Gulf of Lyon"},{"id":"ligurian_sea","name":"利古里亚海","en":"Ligurian Sea"},{"id":"tyrrhenian_sea","name":"第勒尼安海","en":"Tyrrhenian Sea"},{"id":"central_med","name":"中地中海","en":"Central Med"},{"id":"ionian_sea","name":"爱奥尼亚海","en":"Ionian Sea"},{"id":"adriatic_sea","name":"亚得里亚海","en":"Adriatic Sea"},{"id":"aegean_sea","name":"爱琴海","en":"Aegean Sea"},{"id":"eastern_med","name":"东地中海","en":"Eastern Med"},{"id":"red_sea","name":"红海","en":"Red Sea"},{"id":"persian_gulf","name":"波斯湾","en":"Persian Gulf"},{"id":"indian_ocean","name":"印度洋","en":"Indian Ocean"}]},{"id":"black_sea","name":"黑海海区","en":"BLACK SEA BASIN","seas":[{"id":"sea_of_marmara","name":"马尔马拉海","en":"Sea of Marmara"},{"id":"western_black_sea","name":"西黑海","en":"Western Black Sea"},{"id":"eastern_black_sea","name":"东黑海","en":"Eastern Black Sea"},{"id":"sea_of_azov","name":"亚速海","en":"Sea of Azov"},{"id":"north_caspian","name":"北里海","en":"North Caspian Sea"},{"id":"south_caspian","name":"南里海","en":"South Caspian Sea"}]}],"list":[{"id":"atlantic_ocean","name":"大西洋","en":"Atlantic Ocean","basin":"atlantic","basinName":"大西洋海区","basinEn":"ATLANTIC BASIN"},{"id":"north_atlantic","name":"北大西洋","en":"North Atlantic","basin":"atlantic","basinName":"大西洋海区","basinEn":"ATLANTIC BASIN"},{"id":"north_sea","name":"北海","en":"North Sea","basin":"atlantic","basinName":"大西洋海区","basinEn":"ATLANTIC BASIN"},{"id":"english_channel","name":"英吉利海峡","en":"English Channel","basin":"atlantic","basinName":"大西洋海区","basinEn":"ATLANTIC BASIN"},{"id":"irish_sea","name":"爱尔兰海","en":"Irish Sea","basin":"atlantic","basinName":"大西洋海区","basinEn":"ATLANTIC BASIN"},{"id":"bay_of_biscay","name":"比斯开湾","en":"Bay of Biscay","basin":"atlantic","basinName":"大西洋海区","basinEn":"ATLANTIC BASIN"},{"id":"norwegian_leads","name":"挪威水道","en":"Norwegian Leads","basin":"atlantic","basinName":"大西洋海区","basinEn":"ATLANTIC BASIN"},{"id":"norwegian_sea","name":"挪威海","en":"Norwegian Sea","basin":"atlantic","basinName":"大西洋海区","basinEn":"ATLANTIC BASIN"},{"id":"nordkapp_sea","name":"北角海","en":"Nordkapp Sea","basin":"atlantic","basinName":"大西洋海区","basinEn":"ATLANTIC BASIN"},{"id":"barents_sea","name":"巴伦支海","en":"Barents Sea","basin":"arctic","basinName":"北极海区","basinEn":"ARCTIC BASIN"},{"id":"white_sea","name":"白海","en":"White Sea","basin":"arctic","basinName":"北极海区","basinEn":"ARCTIC BASIN"},{"id":"arctic_ocean","name":"北冰洋","en":"Arctic Ocean","basin":"arctic","basinName":"北极海区","basinEn":"ARCTIC BASIN"},{"id":"skagerrak","name":"斯卡格拉克海峡","en":"Skagerrak","basin":"west_baltic","basinName":"西波罗的海海区","basinEn":"W. BALTIC BASIN"},{"id":"western_baltic","name":"西波罗的海","en":"Western Baltic Sea","basin":"west_baltic","basinName":"西波罗的海海区","basinEn":"W. BALTIC BASIN"},{"id":"baltic_sea","name":"波罗的海","en":"Baltic Sea","basin":"east_baltic","basinName":"东波罗的海海区","basinEn":"E. BALTIC BASIN"},{"id":"gulf_of_riga","name":"里加湾","en":"Gulf of Riga","basin":"east_baltic","basinName":"东波罗的海海区","basinEn":"E. BALTIC BASIN"},{"id":"gulf_of_finland","name":"芬兰湾","en":"Gulf of Finland","basin":"east_baltic","basinName":"东波罗的海海区","basinEn":"E. BALTIC BASIN"},{"id":"gulf_of_bothnia","name":"波的尼亚湾","en":"Gulf of Bothnia","basin":"east_baltic","basinName":"东波罗的海海区","basinEn":"E. BALTIC BASIN"},{"id":"alboran_sea","name":"阿尔沃兰海","en":"Alboran Sea","basin":"mediterranean","basinName":"地中海海区","basinEn":"MEDITERRANEAN BASIN"},{"id":"western_med","name":"西地中海","en":"Western Med.","basin":"mediterranean","basinName":"地中海海区","basinEn":"MEDITERRANEAN BASIN"},{"id":"gulf_of_lyon","name":"利翁湾","en":"Gulf of Lyon","basin":"mediterranean","basinName":"地中海海区","basinEn":"MEDITERRANEAN BASIN"},{"id":"ligurian_sea","name":"利古里亚海","en":"Ligurian Sea","basin":"mediterranean","basinName":"地中海海区","basinEn":"MEDITERRANEAN BASIN"},{"id":"tyrrhenian_sea","name":"第勒尼安海","en":"Tyrrhenian Sea","basin":"mediterranean","basinName":"地中海海区","basinEn":"MEDITERRANEAN BASIN"},{"id":"central_med","name":"中地中海","en":"Central Med","basin":"mediterranean","basinName":"地中海海区","basinEn":"MEDITERRANEAN BASIN"},{"id":"ionian_sea","name":"爱奥尼亚海","en":"Ionian Sea","basin":"mediterranean","basinName":"地中海海区","basinEn":"MEDITERRANEAN BASIN"},{"id":"adriatic_sea","name":"亚得里亚海","en":"Adriatic Sea","basin":"mediterranean","basinName":"地中海海区","basinEn":"MEDITERRANEAN BASIN"},{"id":"aegean_sea","name":"爱琴海","en":"Aegean Sea","basin":"mediterranean","basinName":"地中海海区","basinEn":"MEDITERRANEAN BASIN"},{"id":"eastern_med","name":"东地中海","en":"Eastern Med","basin":"mediterranean","basinName":"地中海海区","basinEn":"MEDITERRANEAN BASIN"},{"id":"red_sea","name":"红海","en":"Red Sea","basin":"mediterranean","basinName":"地中海海区","basinEn":"MEDITERRANEAN BASIN"},{"id":"persian_gulf","name":"波斯湾","en":"Persian Gulf","basin":"mediterranean","basinName":"地中海海区","basinEn":"MEDITERRANEAN BASIN"},{"id":"indian_ocean","name":"印度洋","en":"Indian Ocean","basin":"mediterranean","basinName":"地中海海区","basinEn":"MEDITERRANEAN BASIN"},{"id":"sea_of_marmara","name":"马尔马拉海","en":"Sea of Marmara","basin":"black_sea","basinName":"黑海海区","basinEn":"BLACK SEA BASIN"},{"id":"western_black_sea","name":"西黑海","en":"Western Black Sea","basin":"black_sea","basinName":"黑海海区","basinEn":"BLACK SEA BASIN"},{"id":"eastern_black_sea","name":"东黑海","en":"Eastern Black Sea","basin":"black_sea","basinName":"黑海海区","basinEn":"BLACK SEA BASIN"},{"id":"sea_of_azov","name":"亚速海","en":"Sea of Azov","basin":"black_sea","basinName":"黑海海区","basinEn":"BLACK SEA BASIN"},{"id":"north_caspian","name":"北里海","en":"North Caspian Sea","basin":"black_sea","basinName":"黑海海区","basinEn":"BLACK SEA BASIN"},{"id":"south_caspian","name":"南里海","en":"South Caspian Sea","basin":"black_sea","basinName":"黑海海区","basinEn":"BLACK SEA BASIN"}]},"nat":{"list":[{"code":"BE","name":"比利时","side":"AP","type":"小国"},{"code":"BR","name":"英国","side":"AP","type":"主要国家"},{"code":"BU","name":"保加利亚","side":"AX","type":"小国"},{"code":"DE","name":"丹麦","side":"AP","type":"小国"},{"code":"ER","name":"爱尔兰","side":"AP","type":"小国"},{"code":"FF","name":"自由法国","side":"AP","type":"小国"},{"code":"FI","name":"芬兰","side":"AX","type":"小国"},{"code":"FR","name":"法国","side":"AP","type":"大国"},{"code":"GE","name":"德国","side":"AX","type":"主要国家"},{"code":"GR","name":"希腊","side":"AP","type":"小国"},{"code":"HU","name":"匈牙利","side":"AX","type":"小国"},{"code":"IR","name":"伊拉克","side":"AX","type":"小国"},{"code":"IT","name":"意大利","side":"AX","type":"大国"},{"code":"NE","name":"荷兰","side":"AP","type":"小国"},{"code":"NW","name":"挪威","side":"AP","type":"小国"},{"code":"PE","name":"波斯","side":"AX","type":"小国"},{"code":"PL","name":"巴勒斯坦","side":"AX","type":"小国"},{"code":"PO","name":"波兰","side":"AP","type":"小国"},{"code":"PT","name":"葡萄牙","side":"AX","type":"小国"},{"code":"RO","name":"罗马尼亚","side":"AX","type":"小国"},{"code":"SP","name":"西班牙","side":"AX","type":"小国"},{"code":"SU","name":"苏联","side":"SU","type":"主要国家"},{"code":"SW","name":"瑞典","side":"AX","type":"小国"},{"code":"SY","name":"叙利亚","side":"AX","type":"小国"},{"code":"SZ","name":"瑞士","side":"AP","type":"小国"},{"code":"TU","name":"土耳其","side":"AX","type":"小国"},{"code":"US","name":"美国","side":"AP","type":"主要国家"},{"code":"VF","name":"维希法国","side":"AX","type":"小国"},{"code":"YU","name":"南斯拉夫","side":"AP","type":"小国"}]}}
+const sea_areas = {
+	basins: EMBEDDED.sea.basins,
+	list: EMBEDDED.sea.list,
+}
+sea_areas.byId = Object.fromEntries(sea_areas.list.map(s => [ s.id, s ]))
+const nation_meta = { list: EMBEDDED.nat.list }
+nation_meta.byCode = Object.fromEntries(nation_meta.list.map(n => [ n.code, n ]))
+
+
+const MAP_W = 7826, MAP_H = 5226
+const canvas = document.getElementById("canvas")
+const stage = document.getElementById("stage")
+const statusEl = document.getElementById("status")
+const out = document.getElementById("out")
+const zoomLabel = document.getElementById("zoomLabel")
+const mapImg = document.getElementById("mapImg")
+mapImg.addEventListener("error", () => {
+	setStatus("未找到 Map.webp：请用顶部「地图」选择同尺寸地图文件")
+})
+document.getElementById("mapFile").addEventListener("change", evt => {
+	const f = evt.target.files[0]
+	if (!f) return
+	mapImg.src = URL.createObjectURL(f)
+	mapImg.onload = () => {
+		if (mapImg.naturalWidth !== MAP_W || mapImg.naturalHeight !== MAP_H)
+			setStatus("提示：地图尺寸 " + mapImg.naturalWidth + "×" + mapImg.naturalHeight +
+				"，编辑器坐标按 " + MAP_W + "×" + MAP_H + " 计算")
+		else
+			setStatus("地图已载入")
+	}
+})
+
+/* 15.1 海域列表（来自 sea_areas.js） */
+const SEA_OPTS = sea_areas.list.map(s => ({
+	value: s.id,
+	label: s.basinName + " / " + s.name + "（" + s.en + "）",
+}))
+function fillSeaSelect(el, empty) {
+	el.replaceChildren()
+	if (empty) {
+		const o = document.createElement("option")
+		o.value = ""
+		o.textContent = "（无）"
+		el.appendChild(o)
+	}
+	for (const s of SEA_OPTS) {
+		const o = document.createElement("option")
+		o.value = s.value
+		o.textContent = s.label
+		el.appendChild(o)
+	}
+}
+const pNation = document.getElementById("pNation")
+for (const n of nation_meta.list) {
+	const o = document.createElement("option")
+	o.value = n.code
+	o.textContent = n.name + "（" + n.code + "）"
+	pNation.appendChild(o)
+}
+function nationSide(code) {
+	const n = nation_meta.byCode[code]
+	return n ? n.side : ""
+}
+
+const pSea1 = document.getElementById("pSea1")
+const pSea2 = document.getElementById("pSea2")
+const pKeySea = document.getElementById("pKeySea")
+fillSeaSelect(pSea1, false)
+fillSeaSelect(pSea2, true)
+fillSeaSelect(pKeySea, true)
+
+function refreshKeySeaOptions() {
+	const keep = pKeySea.value
+	const ids = [ pSea1.value, pSea2.value ].filter(Boolean)
+	pKeySea.replaceChildren()
+	const o0 = document.createElement("option")
+	o0.value = ""
+	o0.textContent = "（不是关键港口）"
+	pKeySea.appendChild(o0)
+	for (const id of ids) {
+		const s = sea_areas.byId[id]
+		if (!s) continue
+		const o = document.createElement("option")
+		o.value = id
+		o.textContent = s.name + "（" + s.en + "）"
+		pKeySea.appendChild(o)
+	}
+	pKeySea.value = ids.includes(keep) ? keep : ""
+}
+function updatePortFields() {
+	const on = document.getElementById("pPort").checked
+	for (const id of [ "pMajorPort", "pPortType", "pSea1", "pSea2", "pKeySea" ])
+		document.getElementById(id).disabled = !on
+	if (!on) {
+		document.getElementById("pMajorPort").checked = false
+		pSea1.value = SEA_OPTS[0].value
+		pSea2.value = ""
+		pKeySea.value = ""
+	}
+	refreshKeySeaOptions()
+}
+
+let mode = "select"
+let areas = []
+let links = []
+let endpointFrom = null
+let endpointTo = null
+let pickEndpoint = null
+let selected = null
+let linkFrom = null
+let drag = null
+let pan = null
+let scale = 1
+
+function setStatus(t) { statusEl.textContent = t }
+
+function epLabel(ep) {
+	if (!ep)
+		return ""
+	if (ep.type === "area")
+		return "区域：" + ep.name
+	const c = hex && hex.cells && hex.cells[ep.hex]
+	return "地图格：" + ep.hex + (c && c.name ? "（" + c.name + "）" : "")
+}
+function setEndpoint(which, ep) {
+	if (which === "from")
+		endpointFrom = ep
+	else
+		endpointTo = ep
+	document.getElementById(which === "from" ? "lFrom" : "lTo").value = epLabel(ep)
+	pickEndpoint = null
+	setStatus(epLabel(ep) + "；再点选另一端")
+}
+function hex_at_point(x, y) {
+	if (!hex || !hex.cells)
+		return null
+	let best = null, best_d = Infinity
+	for (const id in hex.cells) {
+		const c = hex.cells[id]
+		const dx = c.x - x, dy = c.y - y
+		const d = dx * dx + dy * dy
+		if (d < best_d) { best_d = d; best = id }
+	}
+	return best
+}
+
+function applyScale() {
+	canvas.style.transform = "scale(" + scale + ")"
+	canvas.style.width = MAP_W + "px"
+	canvas.style.height = MAP_H + "px"
+	stage.style.height = (MAP_H * scale + 4) + "px"
+	zoomLabel.textContent = Math.round(scale * 100) + "%"
+}
+function fit() {
+	scale = Math.min(1, (stage.clientWidth - 4) / MAP_W)
+	applyScale()
+	stage.scrollLeft = 0
+	stage.scrollTop = 0
+}
+function setScale(s) {
+	const old = scale
+	const cx = (stage.scrollLeft + stage.clientWidth / 2) / old
+	const cy = (stage.scrollTop + stage.clientHeight / 2) / old
+	scale = Math.max(0.08, Math.min(3, s))
+	applyScale()
+	stage.scrollLeft = cx * scale - stage.clientWidth / 2
+	stage.scrollTop = cy * scale - stage.clientHeight / 2
+}
+window.addEventListener("resize", fit)
+
+function mapPoint(evt) {
+	const r = canvas.getBoundingClientRect()
+	return {
+		x: Math.max(0, Math.min(MAP_W, (evt.clientX - r.left) / scale)),
+		y: Math.max(0, Math.min(MAP_H, (evt.clientY - r.top) / scale)),
+	}
+}
+
+function render() {
+	for (const el of canvas.querySelectorAll(".area"))
+		el.remove()
+	for (const a of areas) {
+		const el = document.createElement("div")
+		el.className = "area"
+		if (selected === a) el.classList.add("sel")
+		if (linkFrom === a) el.classList.add("linkfrom")
+		el.style.left = a.x + "px"
+		el.style.top = a.y + "px"
+		el.style.width = a.w + "px"
+		el.style.height = a.h + "px"
+		el.dataset.name = a.name
+		const tag = document.createElement("div")
+		tag.className = "tag"
+		tag.textContent = (a.name || "(未命名)") +
+			(a.port ? (a.portType === "fortress" ? " ⚓✦" : " ⚓") : "") +
+			(a.keyPortSea ? "★" : "") + (a.majorCity ? " ●" : "")
+		el.appendChild(tag)
+		el.addEventListener("mousedown", evt => {
+			evt.stopPropagation()
+			if (pickEndpoint) {
+				setEndpoint(pickEndpoint, { type: "area", name: a.name })
+				render()
+				return
+			}
+			if (evt.shiftKey) {
+				if (endpointFrom)
+					setEndpoint("to", { type: "area", name: a.name })
+				else
+					setEndpoint("from", { type: "area", name: a.name })
+				render()
+				return
+			}
+			selected = a
+			linkFrom = null
+			const p = mapPoint(evt)
+			drag = { a, dx: p.x - a.x, dy: p.y - a.y }
+			showProps()
+			render()
+		})
+		canvas.appendChild(el)
+	}
+	showLinks()
+	updateOut()
+}
+
+function showProps() {
+	const a = selected
+	const set = (id, v) => { document.getElementById(id).value = v }
+	const chk = (id, v) => { document.getElementById(id).checked = !!v }
+	if (!a) {
+		for (const id of [ "pName", "pPp", "pRes", "pX", "pY", "pW", "pH" ]) set(id, "")
+		document.getElementById("pSideLabel").value = ""
+		for (const id of [ "pMajor", "pPort", "pMajorPort" ]) chk(id, false)
+		updatePortFields()
+		return
+	}
+	set("pName", a.name)
+	set("pNation", a.nation || "BR")
+	document.getElementById("pSideLabel").value = nationSide(a.nation || "BR")
+	set("pSize", a.sizeType || "small")
+	set("pZone", a.zone || "")
+	set("pTerrain", a.terrain || "clear")
+	chk("pMajor", a.majorCity)
+	chk("pPort", a.port)
+	chk("pMajorPort", a.majorPort)
+	set("pPortType", a.portType || "normal")
+	const seas = a.adjacentSeas || []
+	pSea1.value = seas[0] || SEA_OPTS[0].value
+	pSea2.value = seas[1] || ""
+	refreshKeySeaOptions()
+	pKeySea.value = a.keyPortSea || ""
+	updatePortFields()
+	set("pPp", a.pp)
+	set("pRes", a.resourcePp)
+	set("pX", Math.round(a.x))
+	set("pY", Math.round(a.y))
+	set("pW", Math.round(a.w))
+	set("pH", Math.round(a.h))
+}
+function bindProp(id, fn) {
+	document.getElementById(id).addEventListener("input", () => {
+		if (!selected) return
+		fn(selected)
+		render()
+	})
+}
+bindProp("pName", a => { a.name = document.getElementById("pName").value.trim() })
+bindProp("pNation", a => {
+	a.nation = document.getElementById("pNation").value
+	a.side = nationSide(a.nation)
+	document.getElementById("pSideLabel").value = a.side
+})
+bindProp("pSize", a => { a.sizeType = document.getElementById("pSize").value })
+bindProp("pZone", a => { a.zone = document.getElementById("pZone").value })
+bindProp("pTerrain", a => { a.terrain = document.getElementById("pTerrain").value })
+bindProp("pMajor", a => { a.majorCity = document.getElementById("pMajor").checked })
+bindProp("pPort", a => {
+	a.port = document.getElementById("pPort").checked
+	if (!a.port) {
+		a.portType = "normal"
+		a.adjacentSeas = []
+		a.keyPortSea = ""
+	}
+	updatePortFields()
+})
+bindProp("pMajorPort", a => { a.majorPort = document.getElementById("pMajorPort").checked })
+bindProp("pPortType", a => { a.portType = document.getElementById("pPortType").value })
+bindProp("pSea1", a => {
+	a.adjacentSeas = [ pSea1.value, pSea2.value ].filter(Boolean)
+	refreshKeySeaOptions()
+	a.keyPortSea = pKeySea.value
+})
+bindProp("pSea2", a => {
+	a.adjacentSeas = [ pSea1.value, pSea2.value ].filter(Boolean)
+	refreshKeySeaOptions()
+	a.keyPortSea = pKeySea.value
+})
+bindProp("pKeySea", a => { a.keyPortSea = pKeySea.value })
+bindProp("pPp", a => { a.pp = +document.getElementById("pPp").value || 0 })
+bindProp("pRes", a => { a.resourcePp = +document.getElementById("pRes").value || 0 })
+
+function showLinks() {
+	const ul = document.getElementById("links")
+	ul.replaceChildren()
+	for (let i = 0; i < links.length; i++) {
+		const l = links[i]
+		const li = document.createElement("li")
+		li.textContent = epLabel(l.from) + " ↔ " + epLabel(l.to) +
+			"  " + l.distance + "格 " + (l.type === "rail" ? "铁路" : l.type === "sea" ? "海路" : "道路")
+		const b = document.createElement("button")
+		b.textContent = "×"
+		b.onclick = () => { links.splice(i, 1); render() }
+		li.appendChild(b)
+		ul.appendChild(li)
+	}
+}
+
+document.getElementById("btnFrom").onclick = () => {
+	pickEndpoint = "from"
+	setStatus("点选起点：点击地图上的区域，或点击地图选择地图格")
+}
+document.getElementById("btnTo").onclick = () => {
+	pickEndpoint = "to"
+	setStatus("点选终点：点击地图上的区域，或点击地图选择地图格")
+}
+document.getElementById("btnLink").onclick = () => {
+	if (!endpointFrom || !endpointTo) { setStatus("请先点选起点和终点"); return }
+	const same = endpointFrom.type === endpointTo.type &&
+		(endpointFrom.type === "area" ? endpointFrom.name === endpointTo.name :
+			endpointFrom.hex === endpointTo.hex)
+	if (same) { setStatus("起点与终点不能相同"); return }
+	links.push({
+		from: endpointFrom, to: endpointTo,
+		distance: +document.getElementById("lDist").value,
+		type: document.getElementById("lType").value,
+	})
+	endpointFrom = null
+	endpointTo = null
+	document.getElementById("lFrom").value = ""
+	document.getElementById("lTo").value = ""
+	render()
+}
+document.getElementById("btnClearLink").onclick = () => {
+	endpointFrom = null
+	endpointTo = null
+	pickEndpoint = null
+	document.getElementById("lFrom").value = ""
+	document.getElementById("lTo").value = ""
+	render()
+}
+
+document.getElementById("btnDraw").onclick = () => { mode = "draw"; setStatus("点击 MAP 中心生成 100×100 区域格") }
+document.getElementById("btnSelect").onclick = () => { mode = "select"; setStatus("选择/移动模式") }
+document.getElementById("btnDel").onclick = () => {
+	if (!selected) return
+	links = links.filter(l => !(l.from && l.from.type === "area" && l.from.name === selected.name) &&
+		!(l.to && l.to.type === "area" && l.to.name === selected.name))
+	areas = areas.filter(a => a !== selected)
+	selected = null
+	render()
+}
+document.getElementById("btnFit").onclick = fit
+document.getElementById("btnZoomIn").onclick = () => setScale(scale * 1.25)
+document.getElementById("btnZoomOut").onclick = () => setScale(scale / 1.25)
+
+canvas.addEventListener("mousedown", evt => {
+	if (pickEndpoint) {
+		const p = mapPoint(evt)
+		const id = hex_at_point(p.x, p.y)
+		if (!id) { setStatus("没有找到该位置的地图格"); return }
+		setEndpoint(pickEndpoint, { type: "hex", hex: id })
+		render()
+		return
+	}
+	if (mode === "draw") {
+		const p = mapPoint(evt)
+		const a = {
+			name: "Area" + (areas.length + 1),
+			nation: "BR", side: "AP", pp: 0, resourcePp: 0, terrain: "clear",
+			majorCity: false, port: false, majorPort: false,
+			portType: "normal", adjacentSeas: [], keyPortSea: "",
+			sizeType: "small", zone: "",
+			x: Math.round(p.x - 50), y: Math.round(p.y - 50), w: 100, h: 100,
+		}
+		a.x = Math.max(0, Math.min(MAP_W - 100, a.x))
+		a.y = Math.max(0, Math.min(MAP_H - 100, a.y))
+		areas.push(a)
+		selected = a
+		mode = "select"
+		showProps()
+		render()
+		return
+	}
+	if (mode === "select" && !selected) {
+		pan = { x: evt.clientX, y: evt.clientY, left: stage.scrollLeft, top: stage.scrollTop }
+	}
+})
+
+window.addEventListener("mousemove", evt => {
+	if (drag) {
+		const p = mapPoint(evt)
+		const a = drag.a
+		a.x = Math.max(0, Math.min(MAP_W - a.w, p.x - drag.dx))
+		a.y = Math.max(0, Math.min(MAP_H - a.h, p.y - drag.dy))
+		const el = [ ...canvas.querySelectorAll(".area") ].find(e => e.dataset.name === a.name)
+		if (el) { el.style.left = a.x + "px"; el.style.top = a.y + "px" }
+		showProps()
+		return
+	}
+	if (pan) {
+		stage.scrollLeft = pan.left - (evt.clientX - pan.x)
+		stage.scrollTop = pan.top - (evt.clientY - pan.y)
+	}
+})
+window.addEventListener("mouseup", () => {
+	if (drag) { drag = null; render(); return }
+	pan = null
+})
+
+canvas.addEventListener("wheel", evt => {
+	evt.preventDefault()
+	const p = mapPoint(evt)
+	const old = scale
+	const next = Math.max(0.08, Math.min(3, scale * (evt.deltaY > 0 ? 0.9 : 1.1)))
+	const sx = (p.x * old - stage.scrollLeft) / old
+	const sy = (p.y * old - stage.scrollTop) / old
+	scale = next
+	applyScale()
+	stage.scrollLeft = p.x * scale - sx * scale
+	stage.scrollTop = p.y * scale - sy * scale
+}, { passive: false })
+
+function jsonData() {
+	return {
+		map: { width: MAP_W, height: MAP_H },
+		areas: Object.fromEntries(areas.map(a => [ a.name, {
+			nation: a.nation || "BR", pp: a.pp, resourcePp: a.resourcePp,
+			terrain: a.terrain, sizeType: a.sizeType || "small",
+			zone: a.zone || "",
+			majorCity: !!a.majorCity, port: !!a.port, majorPort: !!a.majorPort,
+			portType: a.portType || "normal",
+			adjacentSeas: (a.adjacentSeas || []).slice(0, 2),
+			keyPortSea: a.keyPortSea || "",
+			x: a.x, y: a.y, w: a.w, h: a.h,
+		} ])),
+		links,
+	}
+}
+function updateOut() { out.value = JSON.stringify(jsonData(), null, 2) }
+document.getElementById("btnCopy").onclick = async () => {
+	try { await navigator.clipboard.writeText(out.value); setStatus("已复制") }
+	catch { out.select(); document.execCommand("copy"); setStatus("已复制") }
+}
+document.getElementById("btnDownload").onclick = () => {
+	const blob = new Blob([ out.value ], { type: "application/json" })
+	const a = document.createElement("a")
+	a.href = URL.createObjectURL(blob)
+	a.download = "off_map_areas.json"
+	a.click()
+	URL.revokeObjectURL(a.href)
+}
+document.getElementById("btnExport").onclick = () => {
+	updateOut()
+	out.scrollIntoView({ behavior: "smooth" })
+}
+document.getElementById("import").onchange = async evt => {
+	const f = evt.target.files[0]
+	if (!f) return
+	const data = JSON.parse(await f.text())
+	areas = Object.entries(data.areas || {}).map(([ name, a ]) => ({
+		name,
+		nation: a.nation || (a.side === "SU" ? "SU" : a.side === "AX" ? "GE" : "BR"),
+		side: nationSide(a.nation || (a.side === "SU" ? "SU" : a.side === "AX" ? "GE" : "BR")),
+		pp: a.pp || 0, resourcePp: a.resourcePp || 0,
+		terrain: a.terrain || "clear", sizeType: a.sizeType || "small",
+		zone: a.zone || "",
+		majorCity: !!a.majorCity, port: !!a.port, majorPort: !!a.majorPort,
+		portType: a.portType || "normal",
+		adjacentSeas: (a.adjacentSeas || []).slice(0, 2),
+		keyPortSea: a.keyPortSea || "",
+		x: a.x || 0, y: a.y || 0, w: a.w || 100, h: a.h || 100,
+	}))
+	const normEp = x => typeof x === "string" ? { type: "area", name: x } : x
+	links = (data.links || []).map(l => ({
+		...l, from: normEp(l.from), to: normEp(l.to),
+	}))
+	for (const l of (data.mapLinks || []))
+		links.push({
+			from: { type: "area", name: l.area },
+			to: { type: "hex", hex: l.hex },
+			distance: l.distance,
+			type: l.type,
+		})
+	selected = null
+	linkFrom = null
+	render()
+	setStatus("已导入 " + areas.length + " 个区域")
+}
+
+fit()
+render()
+</script>
+</body>
+</html>

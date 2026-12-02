@@ -1,0 +1,1 @@
+insert or ignore into titles ( title_id, title_name, bgg ) values ( 'EuroFront', '欧洲前线', NULL );

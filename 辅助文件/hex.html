@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>hex.html — 通用六角格网络设计工具</title>
+<style>
+html, body { height: 100%; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+	font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+	background: #16171c; color: #cfd3dc; height: 100vh;
+	display: flex; flex-direction: column; overflow: hidden; font-size: 13px;
+}
+header {
+	display: flex; align-items: baseline; gap: 14px;
+	padding: 10px 16px; background: #1f2129;
+	border-bottom: 1px solid #2e313b; flex: none;
+}
+header h1 { font-size: 15px; color: #fff; font-weight: 600; }
+header .hint { color: #8b90a0; }
+main { flex: 1; display: flex; min-height: 0; }
+#panel {
+	width: 360px; flex: none; overflow-y: auto; padding: 14px;
+	background: #1f2129; border-right: 1px solid #2e313b;
+}
+#view { flex: 1; overflow: auto; display: flex; background: #101116; }
+#canvasWrap { margin: auto; }
+#map { display: block; }
+section { margin-bottom: 16px; }
+section > h2 {
+	font-size: 12px; color: #6fa8ff; margin-bottom: 8px; letter-spacing: 1px;
+	border-bottom: 1px solid #2e313b; padding-bottom: 4px;
+}
+#terrNameList .row { margin: 3px 0; }
+#terrNameList .row > label, #edgeNameList .row > label { width: auto; min-width: 52px; }
+.terrGrid { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.terrGrid button { flex: 1 1 31%; padding: 4px 2px; font-size: 12px; }
+.terrGrid button.active { outline: 2px solid #ffd24a; }
+.row { display: flex; align-items: center; margin: 5px 0; gap: 6px; }
+.row > label { width: 68px; flex: none; color: #9aa0ab; }
+.row label.lbl { width: 86px; }
+.row input[type=number], .row input[type=text], .row select {
+	flex: 1; min-width: 0; background: #14161c; border: 1px solid #333743;
+	color: #e6e9f0; padding: 4px 6px; border-radius: 4px; font-size: 13px;
+}
+.row .sld { flex: 1.7; min-width: 0; }
+.row .num { flex: 1; min-width: 74px; max-width: 110px; }
+.row input:focus, .row select:focus { outline: none; border-color: #6fa8ff; }
+.swatch {
+	width: 16px; height: 16px; border-radius: 3px; flex: none;
+	border: 1px solid rgba(0,0,0,.35);
+}
+.chk { flex: 1; display: flex; align-items: center; gap: 8px; color: #c8cdd8; }
+.chk input { accent-color: #6fa8ff; }
+.note { font-size: 11px; color: #6fa8ff; margin-top: 6px; line-height: 1.5; }
+button {
+	background: #2b3547; border: 1px solid #3a4a63; color: #d7deeb;
+	padding: 5px 12px; border-radius: 4px; cursor: pointer; font-size: 13px;
+}
+button:hover { background: #35465f; }
+button.primary { background: #2f6fce; border-color: #4b8ae0; color: #fff; }
+button.primary:hover { background: #3a7ede; }
+button.mini { padding: 1px 8px; font-size: 11px; }
+button.mini.active { outline: 2px solid #ffd24a; }
+.btnrow { display: flex; gap: 8px; margin-top: 8px; }
+.btnrow button { flex: 1; }
+#status { font-size: 12px; color: #8b90a0; margin-top: 10px; line-height: 1.7; }
+#tip { font-size: 12px; color: #6b7080; margin-top: 6px; line-height: 1.6; }
+#modal {
+	display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55);
+	z-index: 50; align-items: center; justify-content: center;
+}
+#modal.open { display: flex; }
+#modalBox {
+	background: #1f2129; border: 1px solid #333743; border-radius: 8px;
+	width: min(900px, 94vw); max-height: 88vh; display: flex; flex-direction: column;
+}
+#modalBox .title {
+	padding: 10px 14px; border-bottom: 1px solid #2e313b; font-weight: 600; color: #fff;
+	display: flex; justify-content: space-between; align-items: center;
+}
+#modalBox textarea {
+	flex: 1; min-height: 340px; margin: 12px; background: #14161c; color: #9fe8a0;
+	border: 1px solid #333743; border-radius: 4px; font-family: Consolas, monospace;
+	font-size: 12px; padding: 10px; resize: none;
+}
+#modalBox .actions { display: flex; gap: 8px; padding: 0 12px 12px; justify-content: flex-end; }
+</style>
+</head>
+<body>
+<header>
+	<h1>六角格网络设计工具</h1>
+	<span class="hint">选择地图 → 滑条调参数 → 选刷子 → 点格子/格边标注 → 导出规格 JSON</span>
+</header>
+<main>
+	<div id="panel">
+<section>
+				<h2>地图</h2>
+			<div class="btnrow"><button id="browseBtn" class="primary">选择地图图片…</button></div>
+			<input type="file" id="fileInput" accept="image/*" style="display:none">
+			<div class="note">点击按钮浏览文件管理器，选中图片后自动载入。</div>
+			<div class="btnrow"><button id="loadBtn">载入规格 JSON…</button></div>
+			<input type="file" id="jsonInput" accept=".json,application/json" style="display:none">
+			<div class="note">载入之前导出的 hex-spec.json，可继续之前的标注进度；载入后若当前画布地图与规格尺寸不一致，请重新选择同一张地图图片。</div>
+			<div id="loadStatus" class="note"></div>
+		</section>
+		<section>
+			<h2>朝向</h2>
+			<div class="row">
+				<label class="lbl">六角格朝向</label>
+				<div class="chk">
+					<label><input type="radio" name="orientation" value="pointy" checked> 尖顶（上下尖）</label>
+					<label><input type="radio" name="orientation" value="flat"> 平顶（左右尖）</label>
+				</div>
+			</div>
+		</section>
+		<section>
+			<h2>错位方向</h2>
+			<div class="row" id="shiftRowPointy">
+				<label class="lbl">偶数行错位</label>
+				<select id="pointyShift">
+					<option value="right" selected>向右错位（第 2 行第 1 格在 0101 的右下角）</option>
+					<option value="left">向左错位（第 2 行第 1 格在 0101 的左下角）</option>
+				</select>
+			</div>
+			<div class="row" id="shiftRowFlat" style="display:none">
+				<label class="lbl">偶数列错位</label>
+				<select id="flatShift">
+					<option value="down" selected>向下错位（第 2 列第 1 格在 0101 的右下角）</option>
+					<option value="up">向上错位（第 2 列第 1 格在 0101 的右上角）</option>
+				</select>
+			</div>
+			<div class="note">相邻行/列互相错开半格的方向因地图而异，切换会清空已禁用的格子与地形标记。</div>
+		</section>
+		<section>
+			<h2>编号</h2>
+			<div class="row">
+				<label class="lbl">行号方向</label>
+				<select id="rowDir">
+					<option value="down" selected>顶部为 01，向下增加</option>
+					<option value="up">底部为 01，向上增加</option>
+				</select>
+			</div>
+			<div class="row">
+				<label class="lbl">列号方向</label>
+				<select id="colDir">
+					<option value="right" selected>最左为 01，向右增加</option>
+					<option value="left">最右为 01，向左增加</option>
+				</select>
+			</div>
+			<div class="row">
+				<label class="lbl">编号顺序</label>
+				<select id="idOrder">
+					<option value="row" selected>行号优先（0101/0102/0103）</option>
+					<option value="col">列号优先（0101/0201/0301）</option>
+				</select>
+			</div>
+			<div class="note">只影响格子编号与导出 id，不影响网格几何。切换方向或编号顺序会清空已禁用的格子与地形标记。</div>
+		</section>
+		<section>
+			<h2>位置与尺寸</h2>
+			<div class="row">
+				<label class="lbl">原点 X</label>
+				<input type="range" class="sld" id="originXRange" min="0" max="600" step="1">
+				<input type="number" class="num" id="originX" step="any">
+			</div>
+			<div class="row">
+				<label class="lbl">原点 Y</label>
+				<input type="range" class="sld" id="originYRange" min="0" max="600" step="1">
+				<input type="number" class="num" id="originY" step="any">
+			</div>
+			<div class="row">
+				<label class="lbl">六角格宽 w</label>
+				<input type="range" class="sld" id="hexWRange" min="30" max="500" step="0.5">
+				<input type="number" class="num" id="hexW" step="any">
+			</div>
+			<div class="row">
+				<label class="lbl">六角格高 h</label>
+				<input type="range" class="sld" id="hexHRange" min="30" max="600" step="0.5">
+				<input type="number" class="num" id="hexH" step="any">
+			</div>
+			<div class="row">
+				<label class="lbl">锁定等边比例</label>
+				<div class="chk"><input type="checkbox" id="lockRatio" checked> h 随 w 自动算（正六角格）</div>
+			</div>
+		</section>
+		<section id="secPointy">
+			<h2>网格规模（行式）</h2>
+			<div class="row"><label class="lbl">总行数</label><input type="number" id="pRows" min="1"></div>
+			<div class="row"><label class="lbl">奇数行格数</label><input type="number" id="pOdd" min="0"></div>
+			<div class="row"><label class="lbl">偶数行格数</label><input type="number" id="pEven" min="0"></div>
+			<div class="note">行间距 = 3h/4，偶行错位 = w/2（方向见「错位方向」）—— 自动推导，任意拉伸宽高都严丝合缝。</div>
+		</section>
+		<section id="secFlat" style="display:none">
+			<h2>网格规模（列式）</h2>
+			<div class="row"><label class="lbl">总列数</label><input type="number" id="fCols" min="1"></div>
+			<div class="row"><label class="lbl">奇数列格数</label><input type="number" id="fOdd" min="0"></div>
+			<div class="row"><label class="lbl">偶数列格数</label><input type="number" id="fEven" min="0"></div>
+			<div class="note">列间距 = 3w/4，偶列错位 = h/2（方向见「错位方向」）—— 自动推导，任意拉伸宽高都严丝合缝。</div>
+		</section>
+		<section>
+			<h2>显示</h2>
+			<div class="row">
+				<label class="lbl">填充透明度</label>
+				<input type="range" class="sld" id="alpha" min="0" max="0.45" step="0.01" value="0.16">
+			</div>
+			<div class="row">
+				<label class="lbl">显示选项</label>
+				<div class="chk">
+					<label><input type="checkbox" id="showLabels" checked> 编号</label>
+					<label><input type="checkbox" id="showGrid" checked> 网格</label>
+					<label><input type="checkbox" id="showOrigin" checked> 原点</label>
+				</div>
+			</div>
+		</section>
+<section>
+				<h2>特殊地形名称</h2>
+				<div class="btnrow"><button id="disableBtn" class="primary">禁用</button></div>
+				<div id="terrNameList"></div>
+				<div class="btnrow"><button id="addTerrBtn" class="mini">添加地形</button></div>
+				<div class="note">为各地形起名（如「森林」「高地」）。每行「选中」把该地形选作格子工具（点格子即标注，再点一次取消）；「禁用」则点击格子切换禁用；「显示」只显示标了该地形的格子。可「添加地形」扩充种类（超过 10 种时颜色循环复用）或「删除」缩减；删除会连同该地形的标注一并移除。</div>
+			</section>
+<section>
+				<h2>特殊格边地形名称</h2>
+				<div class="btnrow"><button id="disableEdgeBtn" class="primary">禁用格边</button></div>
+				<div id="edgeNameList"></div>
+				<div class="btnrow"><button id="addEdgeBtn" class="mini">添加格边</button></div>
+				<div class="note">为格边地形起名（如「河流」「公路」「不可通过」）。每行「格边添加」把该地形选作格边工具（点公共边即标注，再点一次取消，也可删除之前用中心连线铺出的同种地形）；「中心连线」则从起始格连续点击相邻格子，逐段铺设两格之间的格边（预览按两格中心连线绘制，点不相邻格子或空白处重新起链；此方式只添加不删除，误添加时改用「格边添加」点击同一边即可删除）；「禁用格边」则点击公共边即切换该边禁用。被禁用的格边会阻断其两端格子的相邻关系：导出 neighbors 中不再互为相邻，格中心连线也无法跨越（需再点一次该边恢复）。两种格边方式导出的结果完全相同。可「添加格边」扩充种类（超过 10 种时颜色循环复用）或「删除」缩减；删除会连同该地形的标注一并移除。</div>
+			</section>
+		<section>
+			<h2>操作</h2>
+			<div class="btnrow">
+				<button id="fitBtn">适应窗口</button>
+				<button id="clearDisabled">清空禁用</button>
+				<button id="clearTerrains">清空地形</button>
+				<button id="clearEdgeTerrains">清空格边</button>
+			</div>
+			<div class="btnrow">
+				<button id="exportBtn" class="primary">导出规格 JSON</button>
+				<button id="exportImgBtn">导出效果图 PNG</button>
+			</div>
+			<div id="status"></div>
+			<div id="tip">提示：拖动滑条即可移动/拉伸六角格网络，相邻六角格始终共用边；按住 Ctrl + 滚动鼠标滚轮可缩放视图（最小为地图适应界面）。<b>标注</b>：在地形/格边名称行中选定工具——格内地形行「选中」、格边地形行「格边添加」或「中心连线」、「禁用」或「禁用格边」，然后点击格子或格边即时标注，再次点击同一格/边即取消该标注；一个格子可同时标多种地形，一条边也可标多种。<b>禁用格边</b>：点击公共边即禁用该边，其两端格子不再被视为相邻（导出与格中心连线均按不相邻处理）。<b>中心连线</b>：从起始格连续点击相邻格子即可逐段铺设道路类格边地形（点不相邻格或空白处重新起链）。<b>显示</b>：每种地形/格边地形旁的「显示」按钮是其图层开关（高亮=正在显示）；点一下隐藏该地形、再点恢复，只是显示状态、不影响对地图的交互；隐藏中的地形不可被选作标注工具，取消显示会自动取消其选中状态。悬停时显示鼠标的像素坐标（可用于稍后描述盒子区域位置）。</div>
+		</section>
+	</div>
+	<div id="view">
+		<div id="canvasWrap"><canvas id="map"></canvas></div>
+	</div>
+</main>
+<div id="modal"><div id="modalBox">
+	<div class="title">导出规格 <button id="closeModal">✕</button></div>
+	<textarea id="exportText" readonly spellcheck="false"></textarea>
+	<div class="actions">
+		<button id="copyBtn">复制到剪贴板</button>
+		<button id="downloadBtn" class="primary">下载 hex-spec.json</button>
+	</div>
+</div></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const canvas = $("map"), ctx = canvas.getContext("2d");
+const view = $("view");
+
+const state = {
+	orientation: "pointy",
+	pointyShift: "right",		// right=偶行向右错位（0201 在 0101 右下角） left=向左错位（左下角）
+	flatShift: "down",		// down=偶列向下错位（第2列第1格在 0101 右下角） up=向上错位（右上角）
+	imageName: null,			// 通过文件选择器载入时的文件名（用于导出）
+	img: null,
+	originX: 30, originY: 30,
+	w: 100, h: 115.47, lockRatio: true,
+	rowNumbering: "down",		// down=顶部为01向下增加  up=底部为01向上增加
+	colNumbering: "right",		// right=最左为01向右增加  left=最右为01向左增加
+	idOrder: "row",			// row=行号优先（0101/0102）  col=列号优先（0101/0201）
+	terrainNames: ["地形1", "地形2", "地形3", "地形4", "地形5", "地形6", "地形7", "地形8", "地形9", "地形10"],
+	edgeNames: ["格边1", "格边2", "格边3", "格边4", "格边5", "格边6", "格边7", "格边8", "格边9", "格边10"],
+	pointy: { rows: 8, odd: 8, even: 7 },
+	flat:   { cols: 8, odd: 7, even: 7 },
+	alpha: 0.16, showLabels: true, showGrid: true, showOrigin: true,
+	zoom: 1,
+};
+const disabled = new Set();	// 禁用格 key = "显示行-显示列"
+const disabledEdges = new Set();	// 禁用格边 key = "格子idA_格子idB"：阻断两端格子的相邻关系
+const terrainOf = new Map();	// 地形标记 key = "显示行-显示列" -> Set(地形序号1..N)，一格可多地形
+const edgeOf = new Map();	// 格边地形标记 key = "格子idA_格子idB" -> Set(格边地形序号1..N)
+const edgeStyleOf = new Map();	// 格边地形的绘制方式 key = "格子idA_格子idB" -> Map(地形序号 -> "edge"|"center")，缺省按沿格边绘制
+const terrainVisible = [];	// 各格内地形的显示开关（true=显示，高亮）；纯界面状态，不随规格导入/导出
+const edgeVisible = [];		// 各格边地形的显示开关（同上）
+let hoverKey = null, mousePos = null, hoverEdge = null;
+let mode = "cell";	// cell=格子模式（点击格子标注）  edge=格边模式（点击公共边标注）
+let edgeAddMode = "edge";	// 格边地形添加方式：edge=格边点击  chain=格中心连线（连续点相邻格铺路）
+let cellBrush = 1;		// 格子刷子：数字=地形序号  "disable"=禁用
+let edgeBrush = 1;		// 格边刷子：格边地形序号（格边点击与格中心连线共用）
+let chain = [];		// 格中心连线链上的格子 key（显示行列），最后一个为当前链头
+
+/* 特殊地形渲染色（固定，按地形序号） */
+const terrainColors = {
+	1: [180, 207, 160], 2: [204, 186, 250], 3: [178, 192, 183], 4: [193, 220, 220],
+	5: [180, 180, 180], 6: [230, 0, 18], 7: [240, 232, 214], 8: [147, 148, 153],
+	9: [222, 197, 133], 10: [153, 108, 51],
+};
+
+/* 特殊格边地形渲染色（固定，按格边地形序号） */
+const edgeColors = {
+	1: [86, 156, 214], 2: [196, 160, 105], 3: [220, 60, 50], 4: [165, 105, 200],
+	5: [90, 170, 100], 6: [230, 140, 60], 7: [32, 178, 170], 8: [138, 143, 152],
+	9: [230, 201, 74], 10: [51, 56, 63],
+};
+
+/* 地形/格边种类可增删；颜色为固定 10 色，超过 10 种后循环复用 */
+function terrColor(i) { return terrainColors[(i - 1) % 10 + 1]; }
+function edgeColor(i) { return edgeColors[(i - 1) % 10 + 1]; }
+
+function round2(v) { return Math.round(v * 100) / 100; }
+function num(id) { return parseFloat($(id).value) || 0; }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function bind(id, fn) { const el = $(id); el.addEventListener("input", fn); return el; }
+
+/* ---- 编号：内部行列 → 显示行列（受行/列号方向影响） ---- */
+/* 内部坐标：pointy 时 (几何行, 几何列)；flat 时 (列内序号, 几何列)。 */
+function labelOf(r, c) {
+	let R, C;
+	if (state.orientation === "pointy") {
+		const cnt = (r % 2 === 1) ? state.pointy.odd : state.pointy.even;
+		R = state.rowNumbering === "down" ? r : state.pointy.rows - r + 1;
+		C = state.colNumbering === "right" ? c : cnt - c + 1;
+	} else {
+		const cnt = (c % 2 === 1) ? state.flat.odd : state.flat.even;
+		R = state.rowNumbering === "down" ? r : cnt - r + 1;
+		C = state.colNumbering === "right" ? c : state.flat.cols - c + 1;
+	}
+	return [R, C];
+}
+function keyOf(r, c) { return labelOf(r, c).join("-"); }
+/* 编号顺序：row=行号优先（0101/0102） col=列号优先（0101/0201） */
+function idDigits(R, C) {
+	const a = String(R).padStart(2, "0"), b = String(C).padStart(2, "0");
+	return state.idOrder === "col" ? b + a : a + b;
+}
+function idOf(r, c) {
+	const [R, C] = labelOf(r, c);
+	return idDigits(R, C);
+}
+
+/* 严丝合缝的网格参数：行距 = 3h/4、错位 = w/2（尖顶）；列距 = 3w/4、错位 = h/2（平顶）。
+ * 只要满足该关系，任意拉伸 w/h，相邻六角格都完整共用一条边。 */
+function gridParams() {
+	return state.orientation === "pointy"
+		? { spacing: 0.75 * state.h, shift: 0.5 * state.w }
+		: { spacing: 0.75 * state.w, shift: 0.5 * state.h };
+}
+
+/* ---- 格子枚举（row/col 为内部坐标） ---- */
+function listCells() {
+	const cells = [];
+	if (state.orientation === "pointy") {
+		const { spacing, shift } = gridParams();
+		for (let r = 1; r <= state.pointy.rows; r++) {
+			const odd = r % 2 === 1;
+			const cnt = odd ? state.pointy.odd : state.pointy.even;
+			for (let c = 1; c <= cnt; c++)
+				cells.push({
+					row: r, col: c,
+					x: state.originX + (odd ? 0 : (state.pointyShift === "left" ? -shift : shift)) + (c - 1) * state.w,
+					y: state.originY + (r - 1) * spacing,
+				});
+		}
+	} else {
+		const { spacing, shift } = gridParams();
+		for (let c = 1; c <= state.flat.cols; c++) {
+			const odd = c % 2 === 1;
+			const cnt = odd ? state.flat.odd : state.flat.even;
+			for (let r = 1; r <= cnt; r++)
+				cells.push({
+					row: r, col: c,
+					x: state.originX + (c - 1) * spacing,
+					y: state.originY + (odd ? 0 : (state.flatShift === "up" ? -shift : shift)) + (r - 1) * state.h,
+				});
+		}
+	}
+	return cells;
+}
+
+/* ---- 图片：仅通过文件选择器载入 ---- */
+function loadImage(src, name) {
+	state.imageName = name;
+	const img = new Image();
+	img.onload = () => {
+		state.img = img;
+		canvas.width = img.naturalWidth;
+		canvas.height = img.naturalHeight;
+		fitZoom();
+		redraw();
+	};
+	img.onerror = () => {
+		state.img = null;
+		redraw();
+	};
+	img.src = src;
+}
+$("browseBtn").onclick = () => $("fileInput").click();
+$("fileInput").addEventListener("change", () => {
+	const f = $("fileInput").files[0];
+	if (!f) return;
+	loadImage(URL.createObjectURL(f), f.name);
+});
+/* 当前窗口下“地图适应界面”的缩放值 = Ctrl+滚轮缩放的最小值；点击「适应窗口」即为其值 */
+function minZoom() {
+	if (!state.img) return 1;
+	const vw = view.clientWidth - 24, vh = view.clientHeight - 24;
+	return Math.min(vw / state.img.naturalWidth, vh / state.img.naturalHeight, 1.5);
+}
+function fitZoom() {
+	if (!state.img) return;
+	state.zoom = minZoom();
+	applyZoom();
+}
+/* Ctrl+滚轮缩放（取代原缩放滑块）：最小 = 地图适应界面，最大 = 3 */
+$("view").addEventListener("wheel", e => {
+	if (!state.img || !e.ctrlKey) return;
+	e.preventDefault();
+	state.zoom = clamp(state.zoom * Math.exp(-e.deltaY * 0.0015), minZoom(), 3);
+	applyZoom();
+}, { passive: false });
+function applyZoom() {
+	if (!state.img) return;
+	canvas.style.width = (state.img.naturalWidth * state.zoom) + "px";
+	canvas.style.height = (state.img.naturalHeight * state.zoom) + "px";
+}
+
+/* ---- 绘制 ---- */
+function hexPath(cx, cy) {
+	const { w, h } = state;
+	const pts = (state.orientation === "pointy")
+		? [[0, -h/2], [w/2, -h/4], [w/2, h/4], [0, h/2], [-w/2, h/4], [-w/2, -h/4]]
+		: [[w/2, 0], [w/4, h/2], [-w/4, h/2], [-w/2, 0], [-w/4, -h/2], [w/4, -h/2]];
+	ctx.beginPath();
+	ctx.moveTo(cx + pts[0][0], cy + pts[0][1]);
+	for (let i = 1; i < 6; i++) ctx.lineTo(cx + pts[i][0], cy + pts[i][1]);
+	ctx.closePath();
+}
+/* 核心绘制：地图底座 + 全部叠加内容（网格/地形/格边地形/编号/链/悬停）。
+ * g 为绘制上下文（交互时为主画布 ctx，导出效果图时为离屏画布）；
+ * withHover=ture 时画悬停高亮与原点十字（导出的效果图不包含这两项）。 */
+function drawAll(g, withHover) {
+	const W = canvas.width, H = canvas.height;
+	g.clearRect(0, 0, W, H);
+	if (!state.img) {
+		g.fillStyle = "#20232b"; g.fillRect(0, 0, W, H);
+		g.fillStyle = "#6b7080"; g.textAlign = "center"; g.textBaseline = "middle";
+		g.font = "22px sans-serif";
+		g.fillText("尚未载入地图", W / 2, H / 2 - 14);
+		g.font = "14px sans-serif";
+		g.fillText("点击左侧「选择地图图片…」按钮，从文件管理器打开一张图片", W / 2, H / 2 + 18);
+		return false;
+	}
+	g.drawImage(state.img, 0, 0);
+	g.textAlign = "center"; g.textBaseline = "middle";
+
+	const cells = listCells();
+	if (state.showGrid) {
+			for (const c of cells) {
+				const key = keyOf(c.row, c.col);
+				const isHover = withHover && hoverKey === key;
+				const terrSet = terrainOf.get(key);
+				/* 只叠加“显示开关打开”的地形；某个格子所有地形都隐藏时退回普通渲染（编号仍显示） */
+				const ts = terrSet && terrSet.size
+					? [...terrSet].filter(t => terrainVisible[t]).sort((a, b) => a - b)
+					: [];
+				hexPath(c.x, c.y);
+				if (disabled.has(key)) {
+					/* 禁用：红色虚线 */
+					g.fillStyle = "rgba(255,80,80,0.10)";
+					g.fill();
+					g.strokeStyle = "rgba(255,90,90,0.65)";
+					g.setLineDash([4, 3]);
+					g.lineWidth = 1.2;
+					g.stroke();
+					g.setLineDash([]);
+				} else if (ts.length) {
+					/* 特殊地形：按可见的地形色由低到高叠加 */
+					for (const t of ts) {
+						const col2 = terrColor(t);
+						g.fillStyle = "rgba(" + col2[0] + "," + col2[1] + "," + col2[2] + ",0.45)";
+						g.fill();
+					}
+					const col = terrColor(ts[0]);
+					g.strokeStyle = isHover ? "rgba(255,255,255,0.95)" : "rgba(" + col.join(",") + ",1)";
+					g.lineWidth = isHover ? 2 : 1.5;
+					g.stroke();
+				} else {
+					/* 普通：蓝色半透明 */
+					g.fillStyle = isHover ? "rgba(140,190,255,0.35)" : "rgba(110,170,255," + state.alpha + ")";
+					g.fill();
+					g.strokeStyle = isHover ? "rgba(160,205,255,1)" : "rgba(90,140,255,0.75)";
+					g.lineWidth = isHover ? 2 : 1;
+					g.stroke();
+				}
+				if (chain.length) {
+					/* 格中心连线链：链上格子白色描边，当前链头亮黄描边 */
+					const chainIdx = chain.indexOf(key);
+					if (chainIdx >= 0) {
+						hexPath(c.x, c.y);
+						const isHead = chainIdx === chain.length - 1;
+						g.strokeStyle = isHead ? "rgba(255,210,74,0.95)" : "rgba(255,255,255,0.8)";
+						g.lineWidth = isHead ? 3 : 2;
+						g.stroke();
+					}
+				}
+				if (state.showLabels) {
+					let lcol;
+					if (disabled.has(key)) lcol = "rgba(180,30,30,0.8)";
+					else if (ts.length) {
+						const cc = terrColor(ts[0]);
+						const lum = 0.299 * cc[0] + 0.587 * cc[1] + 0.114 * cc[2];
+						lcol = lum > 150 ? "rgba(30,35,40,0.8)" : "rgba(255,255,255,0.9)";
+					} else lcol = "rgba(20,30,60,0.65)";
+					g.fillStyle = lcol;
+					g.font = "11px Consolas, monospace";
+					g.fillText(idOf(c.row, c.col), c.x, c.y + 1);
+				}
+			}
+		}
+	/* 格边地形标记（沿格边或格中心连线绘制，依添加方式）+ 格边模式的悬停/选中高亮 */
+	if (state.showGrid) {
+		const edges = allEdges();
+		const cmCells = new Map(cells.map(c => [keyOf(c.row, c.col), c]));
+		for (const e of edges) {
+			const tSet = edgeOf.get(e.key);
+			if (!tSet || !tSet.size) continue;
+			const styleMap = edgeStyleOf.get(e.key);
+			const aCell = cmCells.get(e.a), bCell = cmCells.get(e.b);
+			/* 只绘制“显示开关打开”的格边地形；某条边所有种类都隐藏则跳过 */
+			const ts = [...tSet].filter(t => edgeVisible[t]).sort((a, b) => a - b);
+			for (const t of ts) {
+				const col = edgeColor(t);
+				if (styleMap && styleMap.get(t) === "center") {
+					/* 格中心连线类（道路）：两格中心之间画连线 */
+					if (!aCell || !bCell) continue;
+					g.strokeStyle = "rgba(" + col[0] + "," + col[1] + "," + col[2] + ",0.85)";
+					g.lineWidth = 6;
+					g.lineCap = "round";
+					g.beginPath();
+					g.moveTo(aCell.x, aCell.y);
+					g.lineTo(bCell.x, bCell.y);
+					g.stroke();
+				} else {
+					/* 真格边类（河流等，也是默认）：沿公共边绘制。
+					 * 工具视图线宽 8→16（加粗便于辨认）；仅视觉效果，导出数据不变 */
+					g.strokeStyle = "rgba(" + col[0] + "," + col[1] + "," + col[2] + ",0.8)";
+					g.lineWidth = 16;
+					g.lineCap = "round";
+					g.beginPath();
+					g.moveTo(e.p1[0], e.p1[1]);
+					g.lineTo(e.p2[0], e.p2[1]);
+					g.stroke();
+				}
+			}
+		}
+		/* 禁用格边：红色虚线（被禁用边的两端格子视为不相邻） */
+		for (const e of edges) {
+			if (!disabledEdges.has(e.key)) continue;
+			g.strokeStyle = "rgba(255,90,90,0.8)";
+			g.setLineDash([4, 3]);
+			g.lineWidth = 3;
+			g.beginPath();
+			g.moveTo(e.p1[0], e.p1[1]);
+			g.lineTo(e.p2[0], e.p2[1]);
+			g.stroke();
+		}
+		g.setLineDash([]);
+		if (withHover && mode === "edge") {
+			for (const e of edges) {
+				if (hoverEdge !== e.key) continue;
+				g.strokeStyle = "rgba(255,255,255,0.9)";
+				g.lineWidth = 4;
+				g.beginPath();
+				g.moveTo(e.p1[0], e.p1[1]);
+				g.lineTo(e.p2[0], e.p2[1]);
+				g.stroke();
+			}
+		}
+	}
+	if (withHover && state.showOrigin) {
+		g.strokeStyle = "#ff5a3c"; g.lineWidth = 2;
+		g.beginPath();
+		g.moveTo(state.originX - 12, state.originY); g.lineTo(state.originX + 12, state.originY);
+		g.moveTo(state.originX, state.originY - 12); g.lineTo(state.originX, state.originY + 12);
+		g.stroke();
+	}
+	return true;
+}
+
+function redraw() {
+	if (!drawAll(ctx, true)) return;
+	const cells = listCells();
+	let edgeMarked = 0;
+	if (state.showGrid) {
+			const liveKeys = new Set(cells.filter(c => !disabled.has(keyOf(c.row, c.col))).map(c => keyOf(c.row, c.col)));
+			for (const e of allEdges()) {
+				const tSet = edgeOf.get(e.key);
+				if (!tSet || !tSet.size || !liveKeys.has(e.a) || !liveKeys.has(e.b)) continue;
+				if ([...tSet].some(t => edgeVisible[t])) edgeMarked++;
+			}
+		}
+	const on = cells.filter(c => !disabled.has(keyOf(c.row, c.col))).length;
+	const terrMarked = [...terrainOf.keys()].filter(k => !disabled.has(k)).length;
+	const parts = [
+		"启用 " + on + " 格",
+		"禁用 " + (cells.length - on) + " 格",
+		"地形 " + terrMarked + " 格",
+		"格边地形 " + edgeMarked + " 条",
+		"禁用格边 " + disabledEdges.size + " 条",
+	];
+	if (edgeAddMode === "chain" && chain.length) parts.push("连线 " + chain.length + " 格");
+	const gp = gridParams();
+	parts.push((state.orientation === "pointy" ? "行距 " : "列距 ") + round2(gp.spacing) + " / 错位 " + round2(gp.shift));
+	if (mousePos) parts.push("鼠标 (" + mousePos.x.toFixed(0) + ", " + mousePos.y.toFixed(0) + ")");
+	$("status").textContent = parts.join(" · ");
+	updateToolActive();
+}
+
+/* 导出效果图：以画布原始分辨率离线重绘「地图 + 网格/地形/编号」并下载 PNG */
+$("exportImgBtn").onclick = () => {
+	if (!state.img) {
+		alert("请先载入地图图片，再导出效果图。");
+		return;
+	}
+	const out = document.createElement("canvas");
+	out.width = canvas.width;
+	out.height = canvas.height;
+	const g = out.getContext("2d");
+	drawAll(g, false);
+	const base = (state.imageName || "map").replace(/\.[^.]+$/, "");
+	const a = document.createElement("a");
+	a.href = out.toDataURL("image/png");
+	a.download = base + "_网格与编号.png";
+	a.click();
+	setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+/* ---- 载入规格 JSON：还原网格参数、编号体系与全部标注，可继续之前的进度 ---- */
+function keyFromId(id) {
+	// id 为 4 位填充（如 0107）；内部 key 为数字拼接（如 "1-7"），
+	// 必须 parseInt 去掉前导零，否则行列号 <10 时 key 失配导致标注还原丢失
+	const s1 = String(id).slice(0, 2), s2 = String(id).slice(2, 4);
+	const [R, C] = state.idOrder === "col" ? [s2, s1] : [s1, s2];
+	return (parseInt(R, 10) || 0) + "-" + (parseInt(C, 10) || 0);
+}
+function applySpec(s) {
+	state.orientation = s.orientation === "flat" ? "flat" : "pointy";
+	const gp = s.grid || {};
+	if (state.orientation === "pointy") {
+		const g = gp.rows || {};
+		state.pointy.rows = g.count || 8;
+		state.pointy.odd = (g.odd_cols !== undefined) ? g.odd_cols : (g.odd || 8);
+		state.pointy.even = (g.even_cols !== undefined) ? g.even_cols : (g.even || 7);
+		state.pointyShift = gp.shift_dir === "left" ? "left" : "right";
+	} else {
+		const g = gp.cols || {};
+		state.flat.cols = g.count || 8;
+		state.flat.odd = (g.odd_rows !== undefined) ? g.odd_rows : (g.odd || 7);
+		state.flat.even = (g.even_rows !== undefined) ? g.even_rows : (g.even || 7);
+		state.flatShift = gp.shift_dir === "up" ? "up" : "down";
+	}
+	const lb = s.labeling || {};
+	state.rowNumbering = lb.row === "up" ? "up" : "down";
+	state.colNumbering = lb.col === "left" ? "left" : "right";
+	state.idOrder = lb.order === "col" ? "col" : "row";
+	const hx = s.hex || {};
+	if (hx.w) state.w = hx.w;
+	if (hx.h) state.h = hx.h;
+	const o = s.origin || {};
+	if (o.x !== undefined) state.originX = o.x;
+	if (o.y !== undefined) state.originY = o.y;
+	const tn = s.terrains && s.terrains.names;
+	if (Array.isArray(tn) && tn.length) state.terrainNames = tn.map((n, i) => String(n || "地形" + (i + 1)));
+	const en = s.edge_terrains && s.edge_terrains.names;
+	if (Array.isArray(en) && en.length) state.edgeNames = en.map((n, i) => String(n || "格边" + (i + 1)));
+	const ms = s.map_size;
+	if (Array.isArray(ms) && ms.length === 2) {
+		canvas.width = ms[0];
+		canvas.height = ms[1];
+	}
+	if (s.map) state.imageName = s.map;
+
+	/* 重建标注（与旧的交互记录无关，直接按规格填入） */
+	disabled.clear();
+	disabledEdges.clear();
+	terrainOf.clear();
+	edgeOf.clear();
+	edgeStyleOf.clear();
+	chain = [];
+	for (const id of (s.disabled || [])) { const k = keyFromId(id); if (k) disabled.add(k); }
+	for (const k of Array.isArray(s.disabled_edges) ? s.disabled_edges : []) disabledEdges.add(k);
+	const tc = (s.terrains && s.terrains.cells) || {};
+	for (const id of Object.keys(tc)) {
+		const k = keyFromId(id);
+		if (!k) continue;
+		const set = new Set(tc[id].map(Number));
+		set.delete(0);
+		if (set.size) terrainOf.set(k, set);
+	}
+	const eco = (s.edge_terrains && s.edge_terrains.edges) || {};
+	for (const k of Object.keys(eco)) {
+		const set = new Set(eco[k].map(Number));
+		set.delete(0);
+		if (set.size) edgeOf.set(k, set);
+	}
+	const est = (s.edge_styles && s.edge_styles.edges) || {};
+	for (const k of Object.keys(est)) {
+		const sm = new Map();
+		for (const t of est[k]) sm.set(+t, "center");
+		if (sm.size) edgeStyleOf.set(k, sm);
+	}
+	terrainVisible.length = 0; edgeVisible.length = 0;	// 显示开关为纯界面状态，规格不记录；导入后默认全部显示
+
+	applyStateToInputs();
+	rebuildTerrainUI();
+	rebuildEdgeUI();
+	updateFilterBtns();
+	const curOk = state.img && state.img.naturalWidth === canvas.width && state.img.naturalHeight === canvas.height;
+	$("loadStatus").textContent = curOk
+		? "规格已载入（尺寸 " + canvas.width + "×" + canvas.height + "，当前地图匹配）"
+		: "规格已载入：尺寸 " + canvas.width + "×" + canvas.height + "（" + (s.map || "?") + "），" + (state.img ? "当前地图尺寸不符" : "请选择同一张地图图片");
+	fitZoom();
+	redraw();
+}
+$("loadBtn").onclick = () => $("jsonInput").click();
+$("jsonInput").addEventListener("change", () => {
+	const f = $("jsonInput").files[0];
+	if (!f) return;
+	const rd = new FileReader();
+	rd.onload = () => {
+		try {
+			applySpec(JSON.parse(rd.result));
+		} catch (err) {
+			alert("规格解析失败：" + err.message);
+		}
+	};
+	rd.readAsText(f);
+	$("jsonInput").value = "";
+});
+
+/* 把 state 同步到各输入控件（初始化与载入规格共用） */
+function applyStateToInputs() {
+	$("originXRange").value = state.originX; $("originYRange").value = state.originY;
+	$("originX").value = state.originX; $("originY").value = state.originY;
+	$("hexWRange").value = state.w; $("hexHRange").value = state.h;
+	$("hexW").value = state.w; $("hexH").value = state.h;
+	$("pRows").value = state.pointy.rows; $("pOdd").value = state.pointy.odd;
+	$("pEven").value = state.pointy.even;
+	$("fCols").value = state.flat.cols; $("fOdd").value = state.flat.odd;
+	$("fEven").value = state.flat.even;
+	$("pointyShift").value = state.pointyShift;
+	$("flatShift").value = state.flatShift;
+	$("rowDir").value = state.rowNumbering;
+	$("colDir").value = state.colNumbering;
+	$("idOrder").value = state.idOrder;
+	const or = document.querySelector('input[name="orientation"][value="' + state.orientation + '"]');
+	if (or) or.checked = true;
+	$("secPointy").style.display = state.orientation === "pointy" ? "" : "none";
+	$("secFlat").style.display = state.orientation === "flat" ? "" : "none";
+	$("shiftRowPointy").style.display = state.orientation === "pointy" ? "" : "none";
+	$("shiftRowFlat").style.display = state.orientation === "flat" ? "" : "none";
+}
+
+/* ---- 命中测试与鼠标交互 ---- */
+function pickCell(mx, my) {
+	let best = null, bestD = Math.min(state.w, state.h) * 0.6;
+	for (const c of listCells()) {
+		const d = Math.hypot(c.x - mx, c.y - my);
+		if (d < bestD) { bestD = d; best = c; }
+	}
+	return best;
+}
+function mouseMapPos(e) {
+	const r = canvas.getBoundingClientRect();
+	return {
+		x: (e.clientX - r.left) / (r.width / canvas.width),
+		y: (e.clientY - r.top) / (r.height / canvas.height),
+	};
+}
+
+/* ---- 格边几何：相邻两格的公共边 ---- */
+function cellVertices(cx, cy) {
+	const { w, h } = state;
+	return (state.orientation === "pointy"
+		? [[0, -h/2], [w/2, -h/4], [w/2, h/4], [0, h/2], [-w/2, h/4], [-w/2, -h/4]]
+		: [[w/2, 0], [w/4, h/2], [-w/4, h/2], [-w/2, 0], [-w/4, -h/2], [w/4, -h/2]])
+		.map(([dx, dy]) => [cx + dx, cy + dy]);
+}
+/* 两个六角格的公共边：恰好 2 个公共顶点 = 一条共享边 */
+function sharedEdgePoints(ax, ay, bx, by) {
+	const A = cellVertices(ax, ay), B = cellVertices(bx, by);
+	const eps = 1e-6;
+	const common = [];
+	for (const p of A) for (const q of B)
+		if (Math.abs(p[0] - q[0]) < eps && Math.abs(p[1] - q[1]) < eps) common.push(p);
+	return common.length === 2 ? [common[0], common[1]] : null;
+}
+/* 某格子的相邻格 key 列表（按朝向奇偶推导，c 格内坐标参考） */
+function neighborKeys(c, cm) {
+	const out = [];
+	const add = (r, cc) => { if (cm.has(keyOf(r, cc))) out.push(keyOf(r, cc)); };
+	if (state.orientation === "pointy") {
+		const odd = c.row % 2 === 1;
+		add(c.row, c.col - 1); add(c.row, c.col + 1);
+		/* 相邻行的两个邻格偏左还是偏右，取决于偶数行错位方向（右错位：奇行用 c-1/c；左错位：用 c/c+1） */
+		const lo = state.pointyShift === "right" ? odd : !odd;
+		add(c.row - 1, lo ? c.col - 1 : c.col); add(c.row - 1, lo ? c.col : c.col + 1);
+		add(c.row + 1, lo ? c.col - 1 : c.col); add(c.row + 1, lo ? c.col : c.col + 1);
+	} else {
+		const odd = c.col % 2 === 1;
+		add(c.row - 1, c.col); add(c.row + 1, c.col);
+		/* 相邻列的两个邻格偏上还是偏下，取决于偶数列错位方向（下错位：奇列用 r-1/r；上错位：用 r/r+1） */
+		const up = state.flatShift === "up" ? !odd : odd;
+		add(up ? c.row - 1 : c.row, c.col - 1); add(up ? c.row : c.row + 1, c.col - 1);
+		add(up ? c.row - 1 : c.row, c.col + 1); add(up ? c.row : c.row + 1, c.col + 1);
+	}
+	return out;
+}
+/* 全部格边：{key: "idA_idB", a/b: 内部key, p1/p2: 公共边两端点} */
+function allEdges() {
+	const cells = listCells();
+	const cm = new Map(cells.map(c => [keyOf(c.row, c.col), c]));
+	const edges = [];
+	const seen = new Set();
+	for (const c of cells) {
+		const ka = keyOf(c.row, c.col);
+		for (const kb of neighborKeys(c, cm)) {
+			const idA = idOf(c.row, c.col), idB = idOfForKey(kb);
+			const key = idA < idB ? idA + "_" + idB : idB + "_" + idA;
+			if (seen.has(key)) continue;
+			seen.add(key);
+			const nb = cm.get(kb);
+			const pts = sharedEdgePoints(c.x, c.y, nb.x, nb.y);
+			if (pts) edges.push({ key, a: ka, b: kb, p1: pts[0], p2: pts[1] });
+		}
+	}
+	return edges;
+}
+function idOfForKey(k) {
+	const [R, C] = k.split("-").map(Number);
+	return idDigits(R, C);
+}
+/* 两格显示 key 之间的格边 key（与 allEdges/edgeOf 同一约定：id 排序） */
+function edgeKeyOfKeys(ka, kb) {
+	const idA = idOfForKey(ka), idB = idOfForKey(kb);
+	return idA < idB ? idA + "_" + idB : idB + "_" + idA;
+}
+function distToSegment(px, py, x1, y1, x2, y2) {
+	const dx = x2 - x1, dy = y2 - y1;
+	const len2 = dx * dx + dy * dy;
+	let t = len2 ? ((px - x1) * dx + (py - y1) * dy) / len2 : 0;
+	t = Math.max(0, Math.min(1, t));
+	return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+function pickEdge(mx, my) {
+	const thr = Math.min(state.w, state.h) * 0.45;
+	let best = null, bestD = thr;
+	for (const e of allEdges()) {
+		const d = distToSegment(mx, my, e.p1[0], e.p1[1], e.p2[0], e.p2[1]);
+		if (d < bestD) { bestD = d; best = e; }
+	}
+	return best;
+}
+canvas.addEventListener("mousemove", e => {
+	const p = mouseMapPos(e);
+	mousePos = p;
+	if (edgeAddMode === "chain") {
+		/* 格中心连线方式：悬停始终按格子拾取 */
+		const c = pickCell(p.x, p.y);
+		hoverKey = c ? keyOf(c.row, c.col) : null;
+		hoverEdge = null;
+	} else if (mode === "edge") {
+		const ed = pickEdge(p.x, p.y);
+		hoverEdge = ed ? ed.key : null;
+		hoverKey = null;
+	} else {
+		const c = pickCell(p.x, p.y);
+		hoverKey = c ? keyOf(c.row, c.col) : null;
+		hoverEdge = null;
+	}
+	redraw();
+});
+canvas.addEventListener("mouseleave", () => { hoverKey = null; mousePos = null; hoverEdge = null; redraw(); });
+canvas.addEventListener("click", e => {
+	const p = mouseMapPos(e);
+	if (edgeAddMode === "chain") {
+		/* 格中心连线：点击格子续链并标记，点不相邻格或空白重新起链/清链 */
+		const c = pickCell(p.x, p.y);
+		if (!c) { chain = []; redraw(); return; }
+		chainClick(c);
+		redraw();
+		return;
+	}
+	if (mode === "edge") {
+		/* 格边刷子：点击公共边即标注/取消该标注；「禁用格边」刷子则切换该边禁用 */
+		const ed = pickEdge(p.x, p.y);
+		if (!ed || !edgeBrush) return;
+		if (edgeBrush === "disable") {
+			if (disabledEdges.has(ed.key)) disabledEdges.delete(ed.key); else disabledEdges.add(ed.key);
+		} else {
+			toggleEdgeTerrain([ed.key], edgeBrush);
+		}
+		redraw();
+		return;
+	}
+	/* 格子刷子：点击格子即标注；「禁用」刷子则切换禁用；未选工具（cellBrush=0）则忽略 */
+	const c = pickCell(p.x, p.y);
+	if (!c || cellBrush === 0) return;
+	const k = keyOf(c.row, c.col);
+	if (cellBrush === "disable") {
+		if (disabled.has(k)) disabled.delete(k); else disabled.add(k);
+	} else {
+		toggleTerrain([k], terrainOf, cellBrush);
+	}
+	redraw();
+});
+
+/* ---- 工具选择：名称行按钮互斥 —— 「禁用」「选中」/「格边添加」「中心连线」同一时刻只生效一种 ---- */
+function selectCellTool(brush) {
+	/* brush：数字=地形序号 "disable"=禁用 0=取消选择（点击格子不产生任何效果） */
+	edgeAddMode = "edge"; edgeBrush = 0; chain = [];
+	/* 未显示（图层关闭）的地形不可被选作工具——添加后看不到标注，无法交互编辑 */
+	mode = "cell"; cellBrush = (typeof brush === "number" && !terrainVisible[brush]) ? 0 : brush;
+	updateToolActive(); redraw();
+}
+function selectEdgeTool(i, addMode) {
+	/* i：格边地形序号，"disable"=禁用格边，0=取消选择；addMode："edge"=格边点击  "chain"=中心连线（点击格子续链） */
+	cellBrush = 0; chain = [];
+	if (typeof i === "number" && !edgeVisible[i]) i = 0;	// 未显示的格边地形同样不可选中
+	edgeBrush = i;
+	edgeAddMode = addMode;
+	mode = addMode === "chain" ? "cell" : "edge";
+	updateToolActive(); redraw();
+}
+/* 当前工具在名称行按钮上的高亮 */
+function updateToolActive() {
+	$("disableBtn").classList.toggle("active", mode === "cell" && cellBrush === "disable");
+	for (let i = 1; i <= state.terrainNames.length; i++)
+		$("terrainSel" + i).classList.toggle("active", mode === "cell" && cellBrush === i);
+	$("disableEdgeBtn").classList.toggle("active", mode === "edge" && edgeBrush === "disable");
+	for (let i = 1; i <= state.edgeNames.length; i++) {
+		$("edgeAddBtn" + i).classList.toggle("active", mode === "edge" && edgeAddMode === "edge" && edgeBrush === i);
+		$("edgeChainBtn" + i).classList.toggle("active", edgeAddMode === "chain" && edgeBrush === i);
+	}
+}
+$("disableBtn").onclick = () => {
+	if (mode === "cell" && cellBrush === "disable") selectCellTool(0);	// 再点一次取消
+	else selectCellTool("disable");
+};
+$("disableEdgeBtn").onclick = () => {
+	if (mode === "edge" && edgeBrush === "disable") selectEdgeTool(0, "edge");	// 再点一次取消
+	else selectEdgeTool("disable", "edge");
+};
+
+/* ---- 动态地形/格边 UI：名称行（改名/显示/选中-格边添加-中心连线/删除，工具互斥）；删减时同步迁移标注 ---- */
+function rebuildTerrainUI() {
+	const names = state.terrainNames;
+	/* 可见性数组采用 1-based（索引 0 占位），与工具/绘制用的“地形序号 1..N”天然对齐 */
+	while (terrainVisible.length <= names.length) terrainVisible.push(true);	// 新增种类的显示开关默认打开
+	terrainVisible.length = names.length + 1;
+	terrainVisible[0] = true;
+	const list = $("terrNameList");
+	list.innerHTML = "";
+	for (let i = 1; i <= names.length; i++) {
+		const row = document.createElement("div");
+		row.className = "row";
+		const sw = document.createElement("span");
+		sw.className = "swatch";
+		const c = terrColor(i);
+		sw.style.background = "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+		const input = document.createElement("input");
+		input.type = "text"; input.value = names[i - 1];
+		input.addEventListener("input", () => { names[i - 1] = input.value; });
+		const fb = document.createElement("button");
+		fb.className = "mini"; fb.textContent = "显示"; fb.dataset.tf = i;
+		fb.addEventListener("click", () => setFilterTerrain(i));
+		const sb = document.createElement("button");
+		sb.className = "mini"; sb.id = "terrainSel" + i; sb.textContent = "选中";
+		sb.addEventListener("click", () => {
+			if (mode === "cell" && cellBrush === i) selectCellTool(0);	// 再点一次取消
+			else selectCellTool(i);
+		});
+		const db = document.createElement("button");
+		db.className = "mini"; db.textContent = "删除";
+		db.style.opacity = names.length <= 1 ? "0.35" : "";
+		db.addEventListener("click", () => removeTerrain(i, false));
+		row.append(sw, input, fb, sb, db);
+		list.appendChild(row);
+	}
+	updateFilterBtns();	// 重建后同步显示按钮高亮：增删地形不丢失、不影响原有地形显示状态
+}
+function rebuildEdgeUI() {
+	const names = state.edgeNames;
+	while (edgeVisible.length <= names.length) edgeVisible.push(true);	// 新增种类的显示开关默认打开
+	edgeVisible.length = names.length + 1;
+	edgeVisible[0] = true;
+	const list = $("edgeNameList");
+	list.innerHTML = "";
+	for (let i = 1; i <= names.length; i++) {
+		const row = document.createElement("div");
+		row.className = "row";
+		const sw = document.createElement("span");
+		sw.className = "swatch";
+		const c = edgeColor(i);
+		sw.style.background = "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+		const input = document.createElement("input");
+		input.type = "text"; input.value = names[i - 1];
+		input.addEventListener("input", () => { names[i - 1] = input.value; });
+		const fb = document.createElement("button");
+		fb.className = "mini"; fb.textContent = "显示"; fb.dataset.ef = i;
+		fb.addEventListener("click", () => setFilterEdge(i));
+		const ab = document.createElement("button");
+		ab.className = "mini"; ab.id = "edgeAddBtn" + i; ab.textContent = "格边添加";
+		ab.addEventListener("click", () => {
+			if (mode === "edge" && edgeAddMode === "edge" && edgeBrush === i) selectEdgeTool(0, "edge");	// 再点一次取消
+			else selectEdgeTool(i, "edge");
+		});
+		const cb = document.createElement("button");
+		cb.className = "mini"; cb.id = "edgeChainBtn" + i; cb.textContent = "中心连线";
+		cb.addEventListener("click", () => {
+			if (edgeAddMode === "chain" && edgeBrush === i) selectEdgeTool(0, "edge");	// 再点一次取消
+			else selectEdgeTool(i, "chain");
+		});
+		const db = document.createElement("button");
+		db.className = "mini"; db.textContent = "删除";
+		db.style.opacity = names.length <= 1 ? "0.35" : "";
+		db.addEventListener("click", () => removeTerrain(i, true));
+		row.append(sw, input, fb, ab, cb, db);
+		list.appendChild(row);
+	}
+	updateFilterBtns();	// 重建后同步显示按钮高亮：增删格边地形不丢失、不影响原有显示状态
+}
+/* 删除地形选项 k（1-based）：连同该序号的标注一并移除，后续序号前移一位，校正刷子与筛选 */
+function removeTerrain(k, isEdge) {
+	const names = isEdge ? state.edgeNames : state.terrainNames;
+	if (names.length <= 1) return;		// 至少保留一种
+	names.splice(k - 1, 1);
+	const map = isEdge ? edgeOf : terrainOf;
+	for (const [key, set] of [...map]) {
+		set.delete(k);
+		const shifted = new Set([...set].map(t => t > k ? t - 1 : t));
+		if (shifted.size) map.set(key, shifted); else map.delete(key);
+	}
+	if (isEdge) {
+		for (const [key, sm] of [...edgeStyleOf]) {
+			sm.delete(k);
+			const nm = new Map([...sm].map(([t, v]) => [t > k ? t - 1 : t, v]));
+			if (nm.size) edgeStyleOf.set(key, nm); else edgeStyleOf.delete(key);
+		}
+	}
+	(isEdge ? edgeVisible : terrainVisible).splice(k, 1);	// 同步移除该种类的显示开关（1-based：索引 k 即第 k 种）
+	if (isEdge) {
+		if (edgeBrush === k) edgeBrush = 1; else if (edgeBrush > k) edgeBrush--;
+	} else {
+		if (cellBrush === k) cellBrush = 1; else if (cellBrush > k) cellBrush--;
+	}
+	rebuildTerrainUI(); rebuildEdgeUI(); updateFilterBtns(); updateToolActive(); redraw();
+}
+$("addTerrBtn").onclick = () => {
+	state.terrainNames.push("地形" + (state.terrainNames.length + 1));
+	rebuildTerrainUI(); updateToolActive(); redraw();
+};
+$("addEdgeBtn").onclick = () => {
+	state.edgeNames.push("格边" + (state.edgeNames.length + 1));
+	rebuildEdgeUI(); updateToolActive(); redraw();
+};
+/* 对一组 key 统一添加/移除地形 i（全部已含则统一移除，否则统一添加）；支持多地形集合 */
+function toggleTerrain(keys, map, i) {
+	const allHave = [...keys].every(k => { const s = map.get(k); return !!s && s.has(i); });
+	for (const k of keys) {
+		if (allHave) {
+			const s = map.get(k);
+			if (s) { s.delete(i); if (!s.size) map.delete(k); }
+		} else {
+			let s = map.get(k);
+			if (!s) map.set(k, s = new Set());
+			s.add(i);
+		}
+	}
+}
+/* 格边地形统一添加/移除（与 toggleTerrain 同规则），并同步清理绘制方式记录 */
+function toggleEdgeTerrain(keys, i) {
+	const allHave = [...keys].every(k => { const s = edgeOf.get(k); return !!s && s.has(i); });
+	for (const k of keys) {
+		const s = edgeOf.get(k);
+		if (allHave) {
+			if (s) { s.delete(i); if (!s.size) edgeOf.delete(k); }
+		} else {
+			edgeOf.set(k, s ? s.add(i) : new Set([i]));
+		}
+		const sm = edgeStyleOf.get(k);
+		if (sm) { sm.delete(i); if (!sm.size) edgeStyleOf.delete(k); }
+	}
+}
+/* 格中心连线：把格子 c 续到链尾。与当前链头相邻则给两格的共享格边添加当前刷子
+ * 格边地形并记为格中心连线绘制方式，链继续；点同一格忽略，不相邻则从 c 重新起链。
+ * 注意：中心连线方式只添加、不删除地形（误添加时改用「格边添加」点击同一边即可删除）。 */
+function chainClick(c) {
+	const k = keyOf(c.row, c.col);
+	if (chain.length === 0) { chain.push(k); return; }
+	const cells = listCells();
+	const cm = new Map(cells.map(x => [keyOf(x.row, x.col), x]));
+	const head = chain[chain.length - 1];
+	if (head === k) return;		// 重复点当前链头：忽略
+	const headCell = cm.get(head);
+	if (!headCell || !neighborKeys(headCell, cm).includes(k)) { chain = [k]; return; }
+	const ekey = edgeKeyOfKeys(head, k);
+	if (disabledEdges.has(ekey)) { chain = [k]; return; }	// 该边被禁用：两端不再相邻，重新起链
+	let s = edgeOf.get(ekey);
+	if (!s) edgeOf.set(ekey, s = new Set());
+	s.add(edgeBrush);
+	let sm = edgeStyleOf.get(ekey);
+	if (!sm) edgeStyleOf.set(ekey, sm = new Map());
+	sm.set(edgeBrush, "center");
+	chain.push(k);
+}
+/* ---- 滑条 + 数字框联动 ---- */
+function bindPair(rangeId, numId, apply, min, max) {
+	$(rangeId).addEventListener("input", () => {
+		$(numId).value = $(rangeId).value;
+		apply(parseFloat($(rangeId).value));
+	});
+	$(numId).addEventListener("input", () => {
+		const v = parseFloat($(numId).value) || 0;
+		$(rangeId).value = clamp(v, min, max);
+		apply(v);
+	});
+}
+function ratioH(w) { return state.orientation === "pointy" ? 2 * w / Math.sqrt(3) : w * Math.sqrt(3) / 2; }
+function ratioW(h) { return state.orientation === "pointy" ? h * Math.sqrt(3) / 2 : 2 * h / Math.sqrt(3); }
+
+bindPair("originXRange", "originX", v => { state.originX = v; redraw(); }, 0, 600);
+bindPair("originYRange", "originY", v => { state.originY = v; redraw(); }, 0, 600);
+bindPair("hexWRange", "hexW", v => {
+	state.w = v;
+	if (state.lockRatio) {
+		state.h = ratioH(v);
+		$("hexH").value = round2(state.h);
+		$("hexHRange").value = clamp(state.h, 30, 600);
+	}
+	redraw();
+}, 30, 500);
+bindPair("hexHRange", "hexH", v => {
+	state.h = v;
+	if (state.lockRatio) {
+		state.w = ratioW(v);
+		$("hexW").value = round2(state.w);
+		$("hexWRange").value = clamp(state.w, 30, 500);
+	}
+	redraw();
+}, 30, 600);
+
+bind("pRows",    () => { state.pointy.rows = Math.max(0, num("pRows"));    redraw(); });
+bind("pOdd",     () => { state.pointy.odd  = Math.max(0, num("pOdd"));     redraw(); });
+bind("pEven",    () => { state.pointy.even = Math.max(0, num("pEven"));    redraw(); });
+bind("fCols",    () => { state.flat.cols   = Math.max(0, num("fCols"));    redraw(); });
+bind("fOdd",     () => { state.flat.odd    = Math.max(0, num("fOdd"));     redraw(); });
+bind("fEven",    () => { state.flat.even   = Math.max(0, num("fEven"));    redraw(); });
+bind("lockRatio", () => { state.lockRatio = $("lockRatio").checked; });
+bind("alpha", () => { state.alpha = parseFloat($("alpha").value); redraw(); });
+bind("showLabels", () => { state.showLabels = $("showLabels").checked; redraw(); });
+bind("showGrid", () => { state.showGrid = $("showGrid").checked; redraw(); });
+bind("showOrigin", () => { state.showOrigin = $("showOrigin").checked; redraw(); });
+
+/* 编号/朝向/错位体系改变：旧的禁用/地形/选中/连线链记录不再有效，全部清空 */
+function resetMarks() {
+	disabled.clear();
+	disabledEdges.clear();
+	terrainOf.clear();
+	edgeOf.clear();
+	edgeStyleOf.clear();
+	chain = [];
+	updateFilterBtns();
+}
+
+/* 编号/朝向切换：编号体系改变，旧的禁用/地形/选中记录不再有效，清空之 */
+$("rowDir").addEventListener("change", () => {
+	state.rowNumbering = $("rowDir").value;
+	resetMarks();
+	redraw();
+});
+$("colDir").addEventListener("change", () => {
+	state.colNumbering = $("colDir").value;
+	resetMarks();
+	redraw();
+});
+$("idOrder").addEventListener("change", () => {
+	state.idOrder = $("idOrder").value;
+	resetMarks();
+	redraw();
+});
+$("pointyShift").addEventListener("change", () => {
+	state.pointyShift = $("pointyShift").value;
+	resetMarks();
+	redraw();
+});
+$("flatShift").addEventListener("change", () => {
+	state.flatShift = $("flatShift").value;
+	resetMarks();
+	redraw();
+});
+document.querySelectorAll('input[name="orientation"]').forEach(r => r.addEventListener("change", () => {
+	state.orientation = r.value;
+	$("secPointy").style.display = r.value === "pointy" ? "" : "none";
+	$("secFlat").style.display = r.value === "flat" ? "" : "none";
+	$("shiftRowPointy").style.display = r.value === "pointy" ? "" : "none";
+	$("shiftRowFlat").style.display = r.value === "flat" ? "" : "none";
+	resetMarks();
+	redraw();
+}));
+
+/* ---- 地形/格边显示开关：每种地形一个独立“图层”，高亮=显示，点一下隐藏、再点恢复。
+ * 只是显示状态，不影响对地图的交互；隐藏中的地形不可被选作标注工具（选中的会自动取消） ---- */
+function setFilterTerrain(i) {
+	terrainVisible[i] = !terrainVisible[i];
+	if (!terrainVisible[i] && cellBrush === i) selectCellTool(0);	// 取消显示时自动取消选中
+	updateFilterBtns();
+	redraw();
+}
+function setFilterEdge(i) {
+	edgeVisible[i] = !edgeVisible[i];
+	if (!edgeVisible[i] && edgeBrush === i) selectEdgeTool(0, "edge");
+	updateFilterBtns();
+	redraw();
+}
+function updateFilterBtns() {
+	document.querySelectorAll("[data-tf]").forEach(b => b.classList.toggle("active", !!terrainVisible[+b.dataset.tf]));
+	document.querySelectorAll("[data-ef]").forEach(b => b.classList.toggle("active", !!edgeVisible[+b.dataset.ef]));
+}
+
+$("fitBtn").onclick = fitZoom;
+$("clearDisabled").onclick = () => { disabled.clear(); disabledEdges.clear(); redraw(); };
+$("clearTerrains").onclick = () => { terrainOf.clear(); updateFilterBtns(); redraw(); };
+$("clearEdgeTerrains").onclick = () => { edgeOf.clear(); edgeStyleOf.clear(); updateFilterBtns(); redraw(); };
+window.addEventListener("resize", () => {
+	/* 窗口变化后若当前缩放低于新的“适应界面”下限则补到下限 */
+	if (state.img && state.zoom < minZoom()) state.zoom = minZoom();
+	applyZoom();
+});
+
+/* ---- 导出 ---- */
+function buildExport() {
+	const live = listCells().filter(c => !disabled.has(keyOf(c.row, c.col)));
+	const idx = new Map(live.map(c => [keyOf(c.row, c.col), c]));
+	const cells = {}, neighbors = {};
+	for (const c of live) {
+		const id = idOf(c.row, c.col);
+		const [R, C] = labelOf(c.row, c.col);
+		cells[id] = { row: R, col: C, x: round2(c.x), y: round2(c.y) };
+		neighbors[id] = neighborKeys(c, idx)
+			.filter(k => !disabledEdges.has(edgeKeyOfKeys(keyOf(c.row, c.col), k)))
+			.map(k => idOfForKey(k)).sort();
+	}
+	const disabledIds = [...disabled]
+		.map(k => idOfForKey(k))
+		.sort((a, b) => a < b ? -1 : 1);
+	const terrCells = {};
+	for (const [k, ts] of terrainOf) {
+		if (disabled.has(k)) continue;		// 被禁用的格子不进地形表
+		terrCells[idOfForKey(k)] = [...ts].sort((a, b) => a - b);	// 多地形数组
+	}
+	const sortedTerr = {};
+	for (const id of Object.keys(terrCells).sort()) sortedTerr[id] = terrCells[id];
+	/* 格边地形：只导出两端点格子都启用的边 */
+	const edgeLive = new Map(allEdges().map(e => [e.key, e]));
+	const edgeTerr = {};
+	for (const [k, ts] of edgeOf) {
+		const e = edgeLive.get(k);
+		if (!e || !idx.has(e.a) || !idx.has(e.b)) continue;
+		edgeTerr[k] = [...ts].sort((a, b) => a - b);	// 多格边地形数组
+	}
+	const sortedEdge = {};
+	for (const k of Object.keys(edgeTerr).sort()) sortedEdge[k] = edgeTerr[k];
+	/* 格边地形的绘制方式（中心连线铺设的边导出为地形序号数组，载入后恢复道路类绘制） */
+	const sortedStyles = {};
+	for (const [k, sm] of edgeStyleOf) {
+		if (disabledEdges.has(k)) continue;
+		const arr = [...sm].filter(([t, m]) => m === "center").map(([t]) => +t).sort((a, b) => a - b);
+		if (arr.length) sortedStyles[k] = arr;
+	}
+	const gp = gridParams();
+	const grid = (state.orientation === "pointy")
+		? {
+			rows: { count: state.pointy.rows, odd_cols: state.pointy.odd, even_cols: state.pointy.even },
+			row_spacing: round2(gp.spacing),
+			even_shift: round2(gp.shift),
+			shift_dir: state.pointyShift,
+		}
+		: {
+			cols: { count: state.flat.cols, odd_rows: state.flat.odd, even_rows: state.flat.even },
+			col_spacing: round2(gp.spacing),
+			even_shift: round2(gp.shift),
+			shift_dir: state.flatShift,
+		};
+	return JSON.stringify({
+		tool: "hex.html v6",
+		map: state.imageName || null,
+		map_size: [canvas.width, canvas.height],
+		orientation: state.orientation,
+		labeling: { row: state.rowNumbering, col: state.colNumbering, order: state.idOrder },
+		hex: { w: round2(state.w), h: round2(state.h) },
+		origin: { x: round2(state.originX), y: round2(state.originY) },
+		grid,
+		disabled: disabledIds,
+		disabled_edges: [...disabledEdges].sort(),
+		terrains: {
+			names: state.terrainNames.map((n, i) => (n && n.trim()) || "地形" + (i + 1)),
+			cells: sortedTerr,
+		},
+		edge_terrains: {
+			names: state.edgeNames.map((n, i) => (n && n.trim()) || "格边" + (i + 1)),
+			edges: sortedEdge,
+		},
+		edge_styles: { edges: sortedStyles },
+		cells,
+		neighbors,
+	}, null, 2);
+}
+$("exportBtn").onclick = () => {
+	$("exportText").value = buildExport();
+	$("modal").classList.add("open");
+};
+$("closeModal").onclick = () => $("modal").classList.remove("open");
+$("modal").addEventListener("click", e => { if (e.target === $("modal")) $("modal").classList.remove("open"); });
+$("copyBtn").onclick = () => {
+	const ta = $("exportText");
+	ta.select();
+	const done = () => { $("copyBtn").textContent = "已复制 ✓"; setTimeout(() => { $("copyBtn").textContent = "复制到剪贴板"; }, 1500); };
+	if (document.execCommand("copy")) done();
+	else if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(done).catch(() => {});
+};
+$("downloadBtn").onclick = () => {
+	const blob = new Blob([$("exportText").value], { type: "application/json" });
+	const a = document.createElement("a");
+	a.href = URL.createObjectURL(blob);
+	a.download = "hex-spec.json";
+	a.click();
+	setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+/* ---- 初始化 ---- */
+applyStateToInputs();
+rebuildTerrainUI();
+rebuildEdgeUI();
+updateFilterBtns();	// 默认全部地形显示开关打开（按钮全高亮）
+redraw();
+</script>
+</body>
+</html>

@@ -1,0 +1,1908 @@
+{
+  "map": {
+    "width": 7826,
+    "height": 5226
+  },
+  "areas": {
+    "索马里兰": {
+      "nation": "BR",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "desert",
+      "sizeType": "large",
+      "zone": "Southern",
+      "majorCity": false,
+      "port": true,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [
+        "indian_ocean",
+        "red_sea"
+      ],
+      "keyPortSea": "",
+      "x": 741.432490641011,
+      "y": 4648.3057547378885,
+      "w": 100,
+      "h": 100
+    },
+    "肯尼亚": {
+      "nation": "BR",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "desert",
+      "sizeType": "large",
+      "zone": "Southern",
+      "majorCity": false,
+      "port": true,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [
+        "indian_ocean"
+      ],
+      "keyPortSea": "",
+      "x": 640.333727348881,
+      "y": 4758.80407022124,
+      "w": 100,
+      "h": 100
+    },
+    "西非": {
+      "nation": "FR",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "large",
+      "zone": "",
+      "majorCity": false,
+      "port": true,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [
+        "atlantic_ocean"
+      ],
+      "keyPortSea": "",
+      "x": 194.6745744688818,
+      "y": 4605.5508569534095,
+      "w": 100,
+      "h": 100
+    },
+    "南非": {
+      "nation": "BR",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "forest",
+      "sizeType": "large",
+      "zone": "",
+      "majorCity": false,
+      "port": true,
+      "majorPort": true,
+      "portType": "normal",
+      "adjacentSeas": [
+        "atlantic_ocean",
+        "indian_ocean"
+      ],
+      "keyPortSea": "",
+      "x": 524.1627127655591,
+      "y": 4962.674383864452,
+      "w": 100,
+      "h": 100
+    },
+    "亚丁湾": {
+      "nation": "BR",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "desert",
+      "sizeType": "large",
+      "zone": "Southern",
+      "majorCity": false,
+      "port": true,
+      "majorPort": true,
+      "portType": "normal",
+      "adjacentSeas": [
+        "red_sea"
+      ],
+      "keyPortSea": "red_sea",
+      "x": 794.1389893589137,
+      "y": 4530.208802454062,
+      "w": 100,
+      "h": 100
+    },
+    "苏丹": {
+      "nation": "BR",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "small",
+      "zone": "Southern",
+      "majorCity": false,
+      "port": true,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [
+        "red_sea"
+      ],
+      "keyPortSea": "",
+      "x": 624.5638615028082,
+      "y": 4512.51476895246,
+      "w": 100,
+      "h": 100
+    },
+    "汉志": {
+      "nation": "BR",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "small",
+      "zone": "Southern",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 710.0257475118389,
+      "y": 4494.943234913829,
+      "w": 100,
+      "h": 100
+    },
+    "卡拉奇": {
+      "nation": "BR",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "large",
+      "zone": "Southern",
+      "majorCity": false,
+      "port": true,
+      "majorPort": true,
+      "portType": "normal",
+      "adjacentSeas": [
+        "indian_ocean",
+        "persian_gulf"
+      ],
+      "keyPortSea": "indian_ocean",
+      "x": 952.8692330523536,
+      "y": 4483.847989531658,
+      "w": 100,
+      "h": 100
+    },
+    "俾路支斯坦": {
+      "nation": "BR",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "forest",
+      "sizeType": "large",
+      "zone": "Eastern",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7555.048044635916,
+      "y": 4884.255208333333,
+      "w": 100,
+      "h": 100
+    },
+    "克尔曼": {
+      "nation": "PE",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "large",
+      "zone": "Eastern",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7484.424904102102,
+      "y": 4746.568144960201,
+      "w": 100,
+      "h": 100
+    },
+    "旁遮普": {
+      "nation": "BR",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "large",
+      "zone": "Eastern",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7616.8917146156155,
+      "y": 4709.680417713784,
+      "w": 100,
+      "h": 100
+    },
+    "阿富汗": {
+      "nation": "BR",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "large",
+      "zone": "Eastern",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7621.250614909013,
+      "y": 4469,
+      "w": 100,
+      "h": 100
+    },
+    "库姆": {
+      "nation": "PE",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "forest",
+      "sizeType": "small",
+      "zone": "Eastern",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7457.835272819819,
+      "y": 4466.038637564564,
+      "w": 100,
+      "h": 100
+    },
+    "德黑兰": {
+      "nation": "PE",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "forest",
+      "sizeType": "large",
+      "zone": "Eastern",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7461.302083333333,
+      "y": 4219.208333333334,
+      "w": 100,
+      "h": 100
+    },
+    "马什哈德": {
+      "nation": "PE",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "large",
+      "zone": "Eastern",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7616.9468270510515,
+      "y": 4242.255208333334,
+      "w": 100,
+      "h": 100
+    },
+    "克拉斯诺沃茨克": {
+      "nation": "SU",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "large",
+      "zone": "Eastern",
+      "majorCity": false,
+      "port": true,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [
+        "south_caspian"
+      ],
+      "keyPortSea": "",
+      "x": 7581.255208333333,
+      "y": 3774.348958333333,
+      "w": 100,
+      "h": 100
+    },
+    "土库曼斯坦": {
+      "nation": "SU",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "large",
+      "zone": "Eastern",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7608,
+      "y": 3370,
+      "w": 100,
+      "h": 100
+    },
+    "乌兹别克斯坦": {
+      "nation": "SU",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "large",
+      "zone": "Eastern",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7607.114583333333,
+      "y": 3075.3697916666665,
+      "w": 100,
+      "h": 100
+    },
+    "哈萨克斯坦": {
+      "nation": "SU",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "large",
+      "zone": "Eastern",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7598.885416666667,
+      "y": 2810.046875,
+      "w": 100,
+      "h": 100
+    },
+    "阿拉尔斯克": {
+      "nation": "SU",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "small",
+      "zone": "Eastern",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7612.604166666667,
+      "y": 2493.6979166666665,
+      "w": 100,
+      "h": 100
+    },
+    "阿克纠宾斯克": {
+      "nation": "SU",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "small",
+      "zone": "Eastern",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7615.765625,
+      "y": 2129.5104166666665,
+      "w": 100,
+      "h": 100
+    },
+    "奥尔斯克": {
+      "nation": "SU",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "small",
+      "zone": "Eastern",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7611.677083333334,
+      "y": 1725.3020833333333,
+      "w": 100,
+      "h": 100
+    },
+    "马格尼托哥尔斯克": {
+      "nation": "SU",
+      "pp": 1,
+      "resourcePp": 2,
+      "terrain": "forest",
+      "sizeType": "small",
+      "zone": "Eastern",
+      "majorCity": true,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7620.229166666667,
+      "y": 1360.4794064114108,
+      "w": 100,
+      "h": 100
+    },
+    "车里雅宾斯克": {
+      "nation": "SU",
+      "pp": 2,
+      "resourcePp": 1,
+      "terrain": "forest",
+      "sizeType": "large",
+      "zone": "Eastern",
+      "majorCity": true,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7627.977227180181,
+      "y": 1030.7738624354354,
+      "w": 100,
+      "h": 100
+    },
+    "斯维尔德洛夫斯克": {
+      "nation": "SU",
+      "pp": 2,
+      "resourcePp": 3,
+      "terrain": "forest",
+      "sizeType": "large",
+      "zone": "Eastern",
+      "majorCity": true,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7534.985464615617,
+      "y": 751.9062500000001,
+      "w": 100,
+      "h": 100
+    },
+    "西伯利亚": {
+      "nation": "SU",
+      "pp": 3,
+      "resourcePp": 1,
+      "terrain": "marsh",
+      "sizeType": "large",
+      "zone": "Eastern",
+      "majorCity": true,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7603.8270353843845,
+      "y": 569.1957374354356,
+      "w": 100,
+      "h": 100
+    },
+    "彼尔姆": {
+      "nation": "SU",
+      "pp": 1,
+      "resourcePp": 0,
+      "terrain": "forest",
+      "sizeType": "small",
+      "zone": "Eastern",
+      "majorCity": true,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 7403.373060513515,
+      "y": 512.6028373063066,
+      "w": 100,
+      "h": 100
+    },
+    "大天使": {
+      "nation": "SU",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "marsh",
+      "sizeType": "large",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": true,
+      "majorPort": true,
+      "portType": "normal",
+      "adjacentSeas": [
+        "white_sea"
+      ],
+      "keyPortSea": "white_sea",
+      "x": 5740.229981160421,
+      "y": 165.19569600318596,
+      "w": 100,
+      "h": 100
+    },
+    "彼得罗扎沃茨克": {
+      "nation": "SU",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "forest",
+      "sizeType": "large",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 5580.614990580211,
+      "y": 238.3074952901053,
+      "w": 100,
+      "h": 100
+    },
+    "索罗卡": {
+      "nation": "SU",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "marsh",
+      "sizeType": "large",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 5418.462523549474,
+      "y": 199.9237664846317,
+      "w": 100,
+      "h": 100
+    },
+    "摩尔曼斯克": {
+      "nation": "SU",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "tundra",
+      "sizeType": "large",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": true,
+      "majorPort": true,
+      "portType": "normal",
+      "adjacentSeas": [
+        "barents_sea"
+      ],
+      "keyPortSea": "barents_sea",
+      "x": 5237.155028259369,
+      "y": 170.33911563685064,
+      "w": 100,
+      "h": 100
+    },
+    "约恩苏": {
+      "nation": "FI",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "forest",
+      "sizeType": "large",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 5061.07802637541,
+      "y": 239.82941769012177,
+      "w": 100,
+      "h": 100
+    },
+    "佩萨莫": {
+      "nation": "FI",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "tundra",
+      "sizeType": "large",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": true,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [
+        "barents_sea",
+        "nordkapp_sea"
+      ],
+      "keyPortSea": "",
+      "x": 4908.909493048439,
+      "y": 168.4918387904505,
+      "w": 100,
+      "h": 100
+    },
+    "库奥皮奥": {
+      "nation": "FI",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "marsh",
+      "sizeType": "small",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 4745.9219736245905,
+      "y": 240.27638718908622,
+      "w": 100,
+      "h": 100
+    },
+    "坦佩雷": {
+      "nation": "FI",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "forest",
+      "sizeType": "small",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 4438.907187942671,
+      "y": 245.21519547850102,
+      "w": 100,
+      "h": 100
+    },
+    "奥卢": {
+      "nation": "FI",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "marsh",
+      "sizeType": "large",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": true,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [
+        "gulf_of_bothnia"
+      ],
+      "keyPortSea": "",
+      "x": 4291.860781914004,
+      "y": 253.07700188395796,
+      "w": 100,
+      "h": 100
+    },
+    "特罗姆瑟": {
+      "nation": "NW",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "tundra",
+      "sizeType": "large",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": true,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [
+        "nordkapp_sea"
+      ],
+      "keyPortSea": "",
+      "x": 4109.692504709895,
+      "y": 181.1685333269725,
+      "w": 100,
+      "h": 100
+    },
+    "耶利瓦勒": {
+      "nation": "SW",
+      "pp": 0,
+      "resourcePp": 2,
+      "terrain": "forest",
+      "sizeType": "large",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": true,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [
+        "gulf_of_bothnia"
+      ],
+      "keyPortSea": "",
+      "x": 3968.90641957408,
+      "y": 250.83121055016426,
+      "w": 100,
+      "h": 100
+    },
+    "纳尔维克": {
+      "nation": "NW",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "mountain",
+      "sizeType": "small",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": true,
+      "majorPort": true,
+      "portType": "normal",
+      "adjacentSeas": [
+        "nordkapp_sea",
+        "norwegian_sea"
+      ],
+      "keyPortSea": "nordkapp_sea",
+      "x": 3785.185367991798,
+      "y": 146.10708549352407,
+      "w": 100,
+      "h": 100
+    },
+    "厄斯特松德": {
+      "nation": "SW",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "forest",
+      "sizeType": "small",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 3650.060423341995,
+      "y": 238.73788624710727,
+      "w": 100,
+      "h": 100
+    },
+    "纳姆索斯": {
+      "nation": "NW",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "small",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": true,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [
+        "norwegian_sea"
+      ],
+      "keyPortSea": "",
+      "x": 3544.476796985667,
+      "y": 144.24707194810966,
+      "w": 100,
+      "h": 100
+    },
+    "勒罗斯": {
+      "nation": "NW",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "mountain",
+      "sizeType": "small",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 3433,
+      "y": 230.50892957813926,
+      "w": 100,
+      "h": 100
+    },
+    "特隆赫姆": {
+      "nation": "NW",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "small",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": true,
+      "majorPort": true,
+      "portType": "fortress",
+      "adjacentSeas": [
+        "norwegian_sea",
+        "norwegian_leads"
+      ],
+      "keyPortSea": "norwegian_sea",
+      "x": 3284.1848557460717,
+      "y": 149.13844971740633,
+      "w": 100,
+      "h": 100
+    },
+    "多姆巴斯": {
+      "nation": "NW",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "mountain",
+      "sizeType": "small",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 3130.8043039968143,
+      "y": 218.58070542297554,
+      "w": 100,
+      "h": 100
+    },
+    "翁达尔斯内斯": {
+      "nation": "NW",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "small",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": true,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [
+        "norwegian_leads"
+      ],
+      "keyPortSea": "",
+      "x": 2968.2616015071667,
+      "y": 161.7241250566402,
+      "w": 100,
+      "h": 100
+    },
+    "奥勒松": {
+      "nation": "NW",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "clear",
+      "sizeType": "small",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": true,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [
+        "norwegian_leads"
+      ],
+      "keyPortSea": "",
+      "x": 2804.614990580211,
+      "y": 163.3837288054735,
+      "w": 100,
+      "h": 100
+    },
+    "布雷芒厄": {
+      "nation": "NW",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "mountain",
+      "sizeType": "small",
+      "zone": "Arctic",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 2668,
+      "y": 197.92248587031565,
+      "w": 100,
+      "h": 100
+    },
+    "罗斯": {
+      "nation": "BR",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "mountain",
+      "sizeType": "large",
+      "zone": "",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 1820,
+      "y": 206,
+      "w": 100,
+      "h": 100
+    },
+    "埃塞俄比亚": {
+      "nation": "IT",
+      "pp": 0,
+      "resourcePp": 0,
+      "terrain": "mountain",
+      "sizeType": "large",
+      "zone": "Southern",
+      "majorCity": false,
+      "port": false,
+      "majorPort": false,
+      "portType": "normal",
+      "adjacentSeas": [],
+      "keyPortSea": "",
+      "x": 621.1704229114838,
+      "y": 4625.397489994522,
+      "w": 100,
+      "h": 100
+    }
+  },
+  "links": [
+    {
+      "from": {
+        "type": "area",
+        "name": "肯尼亚"
+      },
+      "to": {
+        "type": "area",
+        "name": "索马里兰"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "肯尼亚"
+      },
+      "to": {
+        "type": "area",
+        "name": "埃塞俄比亚"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "埃塞俄比亚"
+      },
+      "to": {
+        "type": "area",
+        "name": "索马里兰"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "苏丹"
+      },
+      "to": {
+        "type": "area",
+        "name": "埃塞俄比亚"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "汉志"
+      },
+      "to": {
+        "type": "area",
+        "name": "亚丁湾"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "俾路支斯坦"
+      },
+      "to": {
+        "type": "area",
+        "name": "卡拉奇"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "旁遮普"
+      },
+      "to": {
+        "type": "area",
+        "name": "卡拉奇"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "旁遮普"
+      },
+      "to": {
+        "type": "area",
+        "name": "俾路支斯坦"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "克尔曼"
+      },
+      "to": {
+        "type": "area",
+        "name": "俾路支斯坦"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "阿富汗"
+      },
+      "to": {
+        "type": "area",
+        "name": "克尔曼"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "德黑兰"
+      },
+      "to": {
+        "type": "area",
+        "name": "库姆"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "阿富汗"
+      },
+      "to": {
+        "type": "area",
+        "name": "马什哈德"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "德黑兰"
+      },
+      "to": {
+        "type": "area",
+        "name": "马什哈德"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "克拉斯诺沃茨克"
+      },
+      "to": {
+        "type": "area",
+        "name": "德黑兰"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "土库曼斯坦"
+      },
+      "to": {
+        "type": "area",
+        "name": "克拉斯诺沃茨克"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "乌兹别克斯坦"
+      },
+      "to": {
+        "type": "area",
+        "name": "土库曼斯坦"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "哈萨克斯坦"
+      },
+      "to": {
+        "type": "area",
+        "name": "乌兹别克斯坦"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "阿拉尔斯克"
+      },
+      "to": {
+        "type": "area",
+        "name": "哈萨克斯坦"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "阿克纠宾斯克"
+      },
+      "to": {
+        "type": "area",
+        "name": "阿拉尔斯克"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "奥尔斯克"
+      },
+      "to": {
+        "type": "area",
+        "name": "阿克纠宾斯克"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "马格尼托哥尔斯克"
+      },
+      "to": {
+        "type": "area",
+        "name": "奥尔斯克"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "车里雅宾斯克"
+      },
+      "to": {
+        "type": "area",
+        "name": "马格尼托哥尔斯克"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "斯维尔德洛夫斯克"
+      },
+      "to": {
+        "type": "area",
+        "name": "车里雅宾斯克"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "彼尔姆"
+      },
+      "to": {
+        "type": "area",
+        "name": "斯维尔德洛夫斯克"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "西伯利亚"
+      },
+      "to": {
+        "type": "area",
+        "name": "斯维尔德洛夫斯克"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "西伯利亚"
+      },
+      "to": {
+        "type": "area",
+        "name": "车里雅宾斯克"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "大天使"
+      },
+      "to": {
+        "type": "area",
+        "name": "索罗卡"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "彼得罗扎沃茨克"
+      },
+      "to": {
+        "type": "area",
+        "name": "索罗卡"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "索罗卡"
+      },
+      "to": {
+        "type": "area",
+        "name": "摩尔曼斯克"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "彼得罗扎沃茨克"
+      },
+      "to": {
+        "type": "area",
+        "name": "约恩苏"
+      },
+      "distance": 2,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "索罗卡"
+      },
+      "to": {
+        "type": "area",
+        "name": "约恩苏"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "摩尔曼斯克"
+      },
+      "to": {
+        "type": "area",
+        "name": "佩萨莫"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "摩尔曼斯克"
+      },
+      "to": {
+        "type": "area",
+        "name": "奥卢"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "佩萨莫"
+      },
+      "to": {
+        "type": "area",
+        "name": "奥卢"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "佩萨莫"
+      },
+      "to": {
+        "type": "area",
+        "name": "特罗姆瑟"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "约恩苏"
+      },
+      "to": {
+        "type": "area",
+        "name": "库奥皮奥"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "约恩苏"
+      },
+      "to": {
+        "type": "area",
+        "name": "奥卢"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "库奥皮奥"
+      },
+      "to": {
+        "type": "area",
+        "name": "奥卢"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "库奥皮奥"
+      },
+      "to": {
+        "type": "area",
+        "name": "坦佩雷"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "坦佩雷"
+      },
+      "to": {
+        "type": "area",
+        "name": "奥卢"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "奥卢"
+      },
+      "to": {
+        "type": "area",
+        "name": "耶利瓦勒"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "奥卢"
+      },
+      "to": {
+        "type": "area",
+        "name": "特罗姆瑟"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "特罗姆瑟"
+      },
+      "to": {
+        "type": "area",
+        "name": "纳尔维克"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "耶利瓦勒"
+      },
+      "to": {
+        "type": "area",
+        "name": "纳尔维克"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "耶利瓦勒"
+      },
+      "to": {
+        "type": "area",
+        "name": "厄斯特松德"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "厄斯特松德"
+      },
+      "to": {
+        "type": "area",
+        "name": "纳姆索斯"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "纳尔维克"
+      },
+      "to": {
+        "type": "area",
+        "name": "纳姆索斯"
+      },
+      "distance": 2,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "纳姆索斯"
+      },
+      "to": {
+        "type": "area",
+        "name": "特隆赫姆"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "勒罗斯"
+      },
+      "to": {
+        "type": "area",
+        "name": "特隆赫姆"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "勒罗斯"
+      },
+      "to": {
+        "type": "area",
+        "name": "多姆巴斯"
+      },
+      "distance": 2,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "特隆赫姆"
+      },
+      "to": {
+        "type": "area",
+        "name": "多姆巴斯"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "特隆赫姆"
+      },
+      "to": {
+        "type": "area",
+        "name": "翁达尔斯内斯"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "多姆巴斯"
+      },
+      "to": {
+        "type": "area",
+        "name": "翁达尔斯内斯"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "翁达尔斯内斯"
+      },
+      "to": {
+        "type": "area",
+        "name": "奥勒松"
+      },
+      "distance": 2,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "奥勒松"
+      },
+      "to": {
+        "type": "area",
+        "name": "布雷芒厄"
+      },
+      "distance": 2,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "布雷芒厄"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "0317"
+      },
+      "distance": 5,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "多姆巴斯"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "0320"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "多姆巴斯"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "0321"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "勒罗斯"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "0321"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "厄斯特松德"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "0323"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "耶利瓦勒"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "0324"
+      },
+      "distance": 5,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "坦佩雷"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "0328"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "库奥皮奥"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "0329"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "约恩苏"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "0331"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "彼得罗扎沃茨克"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "0334"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "大天使"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "0136"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "彼尔姆"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "0545"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "彼尔姆"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "0646"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "斯维尔德洛夫斯克"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "0746"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "车里雅宾斯克"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "1047"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "奥尔斯克"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "1346"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "阿克纠宾斯克"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "1546"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "阿克纠宾斯克"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "1847"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "德黑兰"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "3047"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "德黑兰"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "3145"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "库姆"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "3446"
+      },
+      "distance": 2,
+      "type": "rail"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "索马里兰"
+      },
+      "to": {
+        "type": "area",
+        "name": "亚丁湾"
+      },
+      "distance": 1,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "罗斯"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "0311"
+      },
+      "distance": 2,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "hex",
+        "hex": "0213"
+      },
+      "to": {
+        "type": "area",
+        "name": "罗斯"
+      },
+      "distance": 1,
+      "type": "road"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "布雷芒厄"
+      },
+      "to": {
+        "type": "hex",
+        "hex": "0216"
+      },
+      "distance": 1,
+      "type": "sea"
+    },
+    {
+      "from": {
+        "type": "area",
+        "name": "哈萨克斯坦"
+      },
+      "to": {
+        "type": "area",
+        "name": "西伯利亚"
+      },
+      "distance": 20,
+      "type": "rail"
+    }
+  ]
+}
